@@ -7,72 +7,85 @@ import { ApiServiceService } from '../../authService/api-service.service';
 @Component({
   selector: 'app-acount',
   standalone: true,
-  imports: [CommonModule,FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './acount.component.html',
-  styleUrl: './acount.component.scss'
+  styleUrl: './acount.component.scss',
 })
 export class AcountComponent {
- step = 1;
-email = '';
-otp = '';
-password = '';
-confirmPassword = '';
-isLoading = false;
-errorMessage = '';
+  step = 1;
+  email = '';
+  otp = '';
+  password = '';
+  confirmPassword = '';
+  isLoading = false;
+  errorMessage = '';
 
-constructor(private router: Router) {}
+  constructor(private router: Router, private api: ApiServiceService) {}
 
-handleSubmit() {
-  if (this.step === 1) {
-    this.sendOtp();
-  } else if (this.step === 2) {
-    this.verifyOtp();
-  } else if (this.step === 3) {
-    this.savePassword();
+  handleSubmit() {
+    if (this.step === 1) this.sendOtp();
+    else if (this.step === 2) this.verifyOtp();
+    else if (this.step === 3) this.savePassword();
   }
-}
 
-sendOtp() {
-  this.isLoading = true;
-  this.errorMessage = '';
+  sendOtp() {
+    this.isLoading = true;
+    this.errorMessage = '';
 
-  // API CALL — Simulated here
-  setTimeout(() => {
-    this.isLoading = false;
-    this.step = 2; // Go to OTP screen
-  }, 1500);
-}
+    this.api.sendOtp(this.email).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        this.step = 2;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = err.error.message || 'Failed to send OTP';
+      },
+    });
+  }
 
-verifyOtp() {
-  this.isLoading = true;
-  this.errorMessage = '';
+  verifyOtp() {
+    this.isLoading = true;
+    this.errorMessage = '';
 
-  // API CALL — Simulated here
-  setTimeout(() => {
-    this.isLoading = false;
+    this.api.verifyOtp(this.email, this.otp).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        this.step = 3;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = err.error.message || 'Invalid OTP';
+      },
+    });
+  }
 
-    if (this.otp === '123456') {
-      this.step = 3; // Move to password set screen
-    } else {
-      this.errorMessage = 'Invalid OTP. Try again.';
+  // STEP 3: CREATE ACCOUNT
+  savePassword() {
+    if (this.password !== this.confirmPassword) {
+      this.errorMessage = 'Passwords do not match!';
+      return;
     }
-  }, 1200);
-}
 
-savePassword() {
-  this.errorMessage = '';
+    this.isLoading = true;
 
-  if (this.password !== this.confirmPassword) {
-    this.errorMessage = 'Passwords do not match!';
-    return;
+    const payload = {
+      email: this.email,
+      password: this.password,
+      first_name: '',
+      last_name: '',
+    };
+
+    this.api.createAccount(payload).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        alert('Account created successfully');
+        this.router.navigate(['/home']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = err.error.message || 'Failed to create account';
+      },
+    });
   }
-
-  this.isLoading = true;
-
-  setTimeout(() => {
-    this.isLoading = false;
-    this.router.navigate(['/home']);
-  }, 1500);
-}
-
 }

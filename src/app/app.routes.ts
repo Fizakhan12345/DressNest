@@ -11,6 +11,10 @@ import { AcountComponent } from './Acount/acount/acount.component';
 import { CartComponent } from '../cart/cart/cart.component';
 import { CheckoutComponent } from './checkout/checkout/checkout.component';
 import { ProfileComponent } from './auth/profile/profile.component';
+import { LoginComponent } from './login-component/login.component';
+import { NotFoundComponent } from './not-page-found/not-found.component';
+import { AdminLoginComponent } from './admin/admin-login.component';
+import { AddProductComponent } from './admin/product-components/add-product.component';
 
 export const routes: Routes = [
 
@@ -23,6 +27,9 @@ export const routes: Routes = [
   }, 
   {
     path:'account',component:AcountComponent
+  },
+    {
+    path:'login',component:LoginComponent
   },
   {
     path:'cart',component:CartComponent
@@ -42,5 +49,14 @@ export const routes: Routes = [
       {
     path:'help/track-order',component:TrackOrderComponent
   },
+  {
+  path: "admin/login",
+ component:AdminLoginComponent
+},
+{
+  path: "admin/add-product",
+component:AddProductComponent},
+
+   { path: '**', component: NotFoundComponent }
 
 ];

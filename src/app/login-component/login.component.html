@@ -1,0 +1,40 @@
+<section class="min-h-screen flex justify-center items-center bg-cover bg-center px-4"
+  style="background-image: url('assets/images/bg-image.jpg')">
+
+  <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6 text-center space-y-6">
+
+    <h1 class="text-2xl font-bold tracking-wide m-0 p-0">TRENDY OUTFITS</h1>
+    <p class="text-sm text-gray-500 font-medium m-0 p-0">DRESS NEST</p>
+
+    <p class="text-gray-600">Login to your account</p>
+
+    <form (ngSubmit)="login()" class="space-y-4">
+
+      <input type="email" [(ngModel)]="email" name="email"
+        placeholder="Email"
+        class="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
+        required />
+
+      <input type="password" [(ngModel)]="password" name="password"
+        placeholder="Password"
+        class="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
+        required />
+
+      <button type="submit"
+        [disabled]="isLoading"
+        (click)="login()"
+        class="w-full bg-yellow-500 text-white font-semibold py-3 rounded-md hover:bg-yellow-600 transition">
+        {{ isLoading ? 'Logging in...' : 'Login' }}
+      </button>
+    </form>
+
+    <p class="text-red-500 text-sm" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="text-sm text-gray-500">
+      <p>
+        Don’t have an account?
+     <a routerLink="/account">Create Account</a>
+      </p>
+    </div>
+  </div>
+</section>

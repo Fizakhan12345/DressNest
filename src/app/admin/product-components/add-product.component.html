@@ -1,0 +1,52 @@
+<section class="add-product-container">
+
+  <div class="product-card">
+
+    <h2 class="title">Add New Product</h2>
+    <p class="subtitle">Upload product details to DressNest Store</p>
+
+    <form class="form">
+
+      <!-- Name -->
+      <div class="form-group">
+        <label>Product Name</label>
+        <input [(ngModel)]="name" name="name" placeholder="Enter product name" class="form-input">
+      </div>
+
+      <!-- Price -->
+      <div class="form-group">
+        <label>Price</label>
+        <input [(ngModel)]="price" name="price" placeholder="Enter price" class="form-input">
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="description" name="description" placeholder="Enter product description" class="form-input textarea"></textarea>
+      </div>
+
+      <!-- Category -->
+      <div class="form-group">
+        <label>Select Category</label>
+        <select [(ngModel)]="category_id" name="category_id" class="form-input">
+          <option value="" disabled selected>Select Category</option>
+          <option value="1">Western</option>
+          <option value="2">Saree</option>
+          <option value="3">Jumpsuit</option>
+        </select>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label>Upload Images</label>
+        <input type="file" (change)="onFileChange($event)" multiple class="file-input">
+      </div>
+
+      <!-- Button -->
+      <button (click)="submit()" class="add-btn">Upload Product</button>
+
+    </form>
+
+  </div>
+
+</section>

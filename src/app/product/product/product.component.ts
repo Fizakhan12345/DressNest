@@ -7,7 +7,7 @@ export interface Product {
   imgUrl: string;
   price: number;
   oldPrice?: number;
-  badge?: string;        // e.g. 'NEW', '1+1 FREE'
+  badge?: string;        
 }
 
 @Component({
@@ -50,8 +50,6 @@ products: Product[] = [
   }
 ];
 
-
-  /** For *ngFor trackBy to avoid re‑rendering */
   trackById(_: number, item: Product): number {
     return item.id;
   }
