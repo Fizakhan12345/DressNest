@@ -21,22 +21,30 @@ export class LoginComponent {
 
   constructor(private api: ApiServiceService, private router: Router) {}
 
-  login() {
-    this.errorMessage = '';
-    this.isLoading = true;
+ login() {
+  this.errorMessage = '';
+  this.isLoading = true;
 
-    this.api.login(this.email, this.password).subscribe({
-      next: (res: any) => {
-        this.isLoading = false;
-        localStorage.setItem('token', res.token);
-        localStorage.setItem('user', JSON.stringify(res.user));
+  this.api.login(this.email, this.password).subscribe({
+    next: (res: any) => {
+      this.isLoading = false;
 
+      const body = res.body || res;  // observe:response ke saath res.body use karo
+      console.log('Full response:', body);  // ← dekho kya aa raha hai
+
+      if (body.token) {
+        localStorage.setItem('token', body.token);
+        localStorage.setItem('user', JSON.stringify(body.user));
         this.router.navigate(['/home']);
-      },
-      error: (err: any) => {
-        this.isLoading = false;
-        this.errorMessage = err.error.message || 'Invalid login credentials';
+      } else {
+        this.errorMessage = 'Token not received';
       }
-    });
-  }
+    },
+    error: (err: any) => {
+      this.isLoading = false;
+      console.log('Error:', err);  // ← error bhi dekho
+      this.errorMessage = err.error?.message || 'Invalid login credentials';
+    }
+  });
+}
 }

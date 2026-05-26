@@ -1,43 +1,107 @@
-<!-- Header -->
+<!-- Page Header -->
 <header class="page-header">
-  <h1 class="logo">ALL&nbsp;PRODUCTS</h1>
-  <!-- <p class="subtitle">ALL&nbsp;PRODUCTS</p> -->
+  <p class="breadcrumb">Home &nbsp;/&nbsp; All Products</p>
+  <h1 class="page-title">Our Collection</h1>
+  <p class="page-subtitle">Curated styles that define elegance</p>
 </header>
 
 <!-- Toolbar -->
 <div class="toolbar">
-  <span class="count">Showing 1–{{ products.length }} of 100+ items</span>
+  <span class="count">
+    Showing <strong>{{ products.length }}</strong> products
+  </span>
 
-  <select class="sort">
-    <option>Sort by: Featured</option>
-    <option>Price: Low to High</option>
-    <option>Price: High to Low</option>
-    <option>Newest</option>
-  </select>
+  <div class="toolbar-actions">
+    <select class="sort-select">
+      <option>Sort by: Featured</option>
+      <option>Price: Low to High</option>
+      <option>Price: High to Low</option>
+      <option>Newest First</option>
+    </select>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="state-container">
+  <div class="loader">
+    <span class="loader-dot"></span>
+    <span class="loader-dot"></span>
+    <span class="loader-dot"></span>
+  </div>
+  <p class="state-text">Loading collection...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="error" class="state-container error">
+  <span class="state-icon">!</span>
+  <p class="state-text">{{ error }}</p>
+  <button class="retry-btn" (click)="fetchProducts()">Try Again</button>
 </div>
 
 <!-- Product Grid -->
-<section class="product-grid">
+<section class="product-grid" *ngIf="!loading && !error && products.length > 0">
   <article
     class="product-card"
-    *ngFor="let p of products; trackBy: trackById"
+    *ngFor="let p of products; trackBy: trackById; let i = index"
+    [style.animation-delay]="(i * 80) + 'ms'"
   >
-    <figure class="image-wrapper">
-      <img [src]="p.imgUrl" [alt]="p.name" />
-      <span *ngIf="p.badge" class="badge">{{ p.badge }}</span>
-    </figure>
+    <!-- Image Area -->
+    <div class="card-image">
+      <img
+    [src]="getImageUrl(p.image)"
+    [alt]="p.name"
+    loading="lazy"
+    onerror="this.src='https://placehold.co/600x750?text=No+Image'"
+  />
 
-    <div class="info">
-      <h2 class="name">{{ p.name }}</h2>
-      <p class="price">
-        ${{ p.price  }}
-        <span
-          *ngIf="p.oldPrice"
-          class="old-price"
+      <!-- Category Tag -->
+      <span *ngIf="p.category_name" class="category-tag">{{ p.category_name }}</span>
+
+      <!-- Hover Overlay -->
+      <div class="card-overlay">
+        <button class="overlay-btn quick-view-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          Quick View
+        </button>
+        <button
+          class="overlay-btn download-btn"
+          (click)="downloadImage(p); $event.stopPropagation()"
+          [class.downloading]="downloadingId === p.product_id"
         >
-          ${{ p.oldPrice  }}
+          <svg *ngIf="downloadingId !== p.product_id" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span *ngIf="downloadingId === p.product_id" class="spinner"></span>
+          {{ downloadingId === p.product_id ? 'Saving...' : 'Save Image' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="card-info">
+      <h3 class="product-name">{{ p.name }}</h3>
+      <p class="product-desc" *ngIf="p.description">{{ p.description }}</p>
+      <div class="price-row">
+        <span class="current-price">₹{{ p.price | number:'1.0-0' }}</span>
+        <span *ngIf="p.oldPrice" class="old-price">₹{{ p.oldPrice | number:'1.0-0' }}</span>
+        <span *ngIf="p.oldPrice" class="discount-tag">
+          {{ (((p.oldPrice - p.price) / p.oldPrice) * 100) | number:'1.0-0' }}% OFF
         </span>
-      </p>
+      </div>
+      <button class="add-to-cart-btn"   (click)="addToCart(p)"
+  [disabled]="addingToCartId === p.product_id">Add to Cart</button>
     </div>
   </article>
 </section>
+
+<!-- Empty State -->
+<div *ngIf="!loading && !error && products.length === 0" class="state-container">
+  <span class="state-icon empty-icon">✦</span>
+  <p class="state-title">No products yet</p>
+  <p class="state-text">Check back soon — new arrivals are on the way.</p>
+</div>

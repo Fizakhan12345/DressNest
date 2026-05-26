@@ -1,15 +1,45 @@
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ApiServiceService } from '../../../../authService/api-service.service';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [ FormsModule,  // Required if using ngModel
-    CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.scss'
 })
 export class ContactComponent {
+  private apiService = inject(ApiServiceService);
 
+  form = { name: '', email: '', message: '' };
+  sending = false;
+  successMsg = '';
+  errorMsg = '';
+
+  sendMessage(): void {
+    const { name, email, message } = this.form;
+
+    if (!name || !email || !message) {
+      this.errorMsg = 'Please fill all fields';
+      return;
+    }
+
+    this.sending = true;
+    this.successMsg = '';
+    this.errorMsg = '';
+
+    this.apiService.submitContact(this.form).subscribe({
+      next: () => {
+        this.successMsg = 'Message sent successfully!';
+        this.form = { name: '', email: '', message: '' }; // form reset
+        this.sending = false;
+      },
+      error: () => {
+        this.errorMsg = 'Failed to send message. Please try again.';
+        this.sending = false;
+      }
+    });
+  }
 }
