@@ -96,7 +96,7 @@
       <p class="alert-error animate-panel" role="alert" *ngIf="error">{{ error }}</p>
 
       <!-- Button -->
-      <button type="submit" class="btn w-full" [disabled]="saving || loading">{{ saving ? 'Saving…' : productId ? 'Save changes' : 'Upload Product' }}</button>
+      <button type="submit" class="btn w-full" [disabled]="saving || loading || preparing">{{ preparing ? 'Preparing photos…' : saving ? 'Saving…' : productId ? 'Save changes' : 'Upload Product' }}</button>
 
     </form>
 

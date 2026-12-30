@@ -8,6 +8,8 @@ Angular 17 shop, used together with the dressnestbackend project: products, sear
 2. Start the backend on port 5000, or change `apiUrl` in `src/app/core/config/environment.ts`
 3. `npm start`, then open `http://localhost:4200/`
 
+The online build (`npm run build`) uses the address in `src/app/core/config/environment.prod.ts`.
+
 ## Pages
 
 - Shop: `/`, `/products`, `/collections`, `/cart`, `/check-out`, `/profile`, `/help/track-order`

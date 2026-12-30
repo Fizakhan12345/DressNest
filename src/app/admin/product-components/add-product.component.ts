@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Observable } from 'rxjs';
+import { shrinkPhoto } from '../../core/shrink-photo';
 import { errorText } from '../../core/error-text';
 
 @Component({
@@ -34,6 +35,7 @@ export class AddProductComponent implements OnInit, OnDestroy {
   quantity: number | null = null;
   readonly maxPhotos = 10;
   dragging = false;
+  preparing = false;
   saving = false;
   categories: { category_id: number; name: string }[] = [];
   sizes: { size: string; stock: number | null }[] = ['XS', 'S', 'M', 'L', 'XL'].map(size => ({ size, stock: null }));
@@ -106,17 +108,29 @@ export class AddProductComponent implements OnInit, OnDestroy {
   }
 
   /** Adds to the photos chosen before, so they can be picked in several goes */
-  private addPhotos(files: FileList) {
+  private async addPhotos(list: FileList) {
+    const files = Array.from(list); // copied now: the browser empties the list
     this.error = '';
-    for (const file of Array.from(files)) {
-      if (!/^image\/(jpe?g|png|webp|avif|gif)$/.test(file.type)) this.error = `${file.name} is not a JPG, PNG, WEBP, AVIF or GIF photo.`;
-      else if (file.size > 10 * 1024 * 1024) this.error = `${file.name} is larger than 10 MB.`;
-      else if (this.photoCount >= this.maxPhotos) this.error = `A product can have at most ${this.maxPhotos} photos.`;
+    this.preparing = true;
+    for (const file of files) {
+      if (!/^image\/(jpe?g|png|webp|avif|gif)$/.test(file.type)) {
+        this.error = `${file.name} is not a JPG, PNG, WEBP, AVIF or GIF photo.`;
+        continue;
+      }
+      if (this.photoCount >= this.maxPhotos) {
+        this.error = `A product can have at most ${this.maxPhotos} photos.`;
+        break;
+      }
+      const photo = await shrinkPhoto(file);
+      const total = this.images.reduce((sum, image) => sum + image.size, 0);
+      if (!photo) this.error = `${file.name} is too large. Please use a photo under 4 MB.`;
+      else if (total + photo.size > 4 * 1024 * 1024) this.error = 'These photos are too large together. Save the product first, then add more with Edit.';
       else {
-        this.images.push(file);
-        this.previews.push(URL.createObjectURL(file));
+        this.images.push(photo);
+        this.previews.push(URL.createObjectURL(photo));
       }
     }
+    this.preparing = false;
   }
 
   removeNewPhoto(index: number) {
