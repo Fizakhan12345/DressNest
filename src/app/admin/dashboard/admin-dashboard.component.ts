@@ -3,8 +3,13 @@ import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
-import { STATUS_TEXT } from '../../core/services/shop.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AdminSession } from '../admin-session.service';
+import { AdminCategoriesComponent } from '../categories/admin-categories.component';
+import { AdminCustomersComponent } from '../customers/admin-customers.component';
+import { AdminOrdersComponent } from '../orders/admin-orders.component';
+import { AdminOverviewComponent } from '../overview/admin-overview.component';
+import { AdminPagesComponent } from '../pages/admin-pages.component';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 import { MoneyPipe } from '../../shared/money.pipe';
@@ -12,7 +17,7 @@ import { MoneyPipe } from '../../shared/money.pipe';
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, MoneyPipe, FormsModule, RouterLink],
+  imports: [CommonModule, MoneyPipe, FormsModule, RouterLink, AdminOverviewComponent, AdminOrdersComponent, AdminCategoriesComponent, AdminCustomersComponent, AdminPagesComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss',
 })
@@ -23,23 +28,53 @@ export class AdminDashboardComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  tab: 'orders' | 'products' | 'messages' = 'orders';
-  statuses = Object.entries(STATUS_TEXT).map(([value, label]) => ({ value, label }));
+  private session = inject(AdminSession);
 
-  orders: any[] = [];
+  tabs = [
+    { value: 'overview', label: 'Overview' }, { value: 'orders', label: 'Orders' }, { value: 'products', label: 'Products' },
+    { value: 'categories', label: 'Categories' }, { value: 'customers', label: 'Customers' }, { value: 'messages', label: 'Messages' },
+    { value: 'pages', label: 'Pages and settings' },
+  ];
+  tab = 'overview';
+  /** Which orders the Orders tab shows; empty means all */
+  status = '';
+
+  summary: any = null;
   products: any[] = [];
   messages: any[] = [];
-  loading = true;
 
   ngOnInit() {
-    if (!this.isBrowser) return;
-    if (this.route.snapshot.queryParamMap.get('tab') === 'products') this.tab = 'products';
-    this.api.adminOrders().subscribe({
-      next: list => { this.orders = list; this.loading = false; },
-      error: err => { this.loading = false; this.fail(err, 'Could not load the orders'); },
+    // The tab is part of the address, so reload and the back button work
+    this.route.queryParamMap.subscribe(params => {
+      const tab = params.get('tab') ?? 'overview';
+      this.tab = this.tabs.some(t => t.value === tab) ? tab : 'overview';
+      this.status = params.get('status') ?? '';
+      // On a phone the row of tabs scrolls, so bring the chosen one into view
+      if (this.isBrowser) setTimeout(() => document.querySelector('[role=tab].on')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
     });
+    if (!this.isBrowser) return;
+    this.loadSummary();
     this.loadProducts();
-    this.api.adminMessages().subscribe({ next: list => this.messages = list, error: err => this.fail(err, 'Could not load the messages') });
+    this.api.adminMessages().subscribe({ next: list => this.messages = list, error: err => this.session.fail(err, 'Could not load the messages') });
+  }
+
+  go(tab: string, status = '') {
+    this.router.navigate([], { queryParams: { tab, status: status || null } });
+  }
+
+  badge(tab: string): string {
+    const n = tab === 'orders' ? this.summary?.orders : tab === 'products' ? this.products.length : tab === 'customers' ? this.summary?.customers : tab === 'messages' ? this.messages.length : null;
+    return n == null ? '' : ` (${n})`;
+  }
+
+  loadSummary() {
+    this.api.adminSummary().subscribe({ next: s => this.summary = s, error: err => this.session.fail(err, 'Could not load the overview') });
+  }
+
+  /** After an order changed: the counts and the stock may be different now */
+  refresh() {
+    this.loadSummary();
+    this.loadProducts();
   }
 
   /** One "Qty" box for items without sizes, otherwise a box per size */
@@ -55,31 +90,15 @@ export class AdminDashboardComponent implements OnInit {
         ...p,
         sizes: this.stockRows(p.variants ?? []),
       })),
-      error: err => this.fail(err, 'Could not load the products'),
-    });
-  }
-
-  setStatus(order: any, select: HTMLSelectElement) {
-    const status = select.value;
-    if (status === 'cancelled' && !confirm(`Cancel order DN${order.order_id}? The pieces go back in stock and this cannot be undone.`)) {
-      select.value = order.status;
-      return;
-    }
-    this.api.adminSetStatus(order.order_id, status).subscribe({
-      next: () => {
-        order.status = status;
-        this.toast.show(`Order DN${order.order_id} is now "${STATUS_TEXT[status as keyof typeof STATUS_TEXT]}"`);
-        if (status === 'cancelled') this.loadProducts();
-      },
-      error: err => { select.value = order.status; this.fail(err, 'Could not change the status'); },
+      error: err => this.session.fail(err, 'Could not load the products'),
     });
   }
 
   saveStock(product: any) {
     const sizes = product.sizes.filter((s: any) => s.stock !== null && s.stock !== '');
     this.api.adminSetStock(product.product_id, sizes).subscribe({
-      next: () => this.toast.show(`Stock saved for ${product.name}`),
-      error: err => this.fail(err, 'Could not save the stock'),
+      next: () => { this.toast.show(`Stock saved for ${product.name}`); this.loadSummary(); },
+      error: err => this.session.fail(err, 'Could not save the stock'),
     });
   }
 
@@ -89,23 +108,11 @@ export class AdminDashboardComponent implements OnInit {
       next: () => {
         this.products = this.products.filter(p => p !== product);
         this.toast.show(`${product.name} deleted`);
+        this.loadSummary();
       },
-      error: err => this.fail(err, 'Could not delete the product'),
+      error: err => this.session.fail(err, 'Could not delete the product'),
     });
   }
 
-  signOut() {
-    localStorage.removeItem('adminToken');
-    this.router.navigate(['/admin/login']);
-  }
-
-  private fail(err: any, text: string) {
-    if (err.status === 401 || err.status === 403) {
-      if (!localStorage.getItem('adminToken')) return;
-      this.toast.error('Your admin session has ended. Please log in again.');
-      this.signOut();
-      return;
-    }
-    this.toast.error(err.error?.message || text);
-  }
+  signOut() { this.session.signOut(); }
 }

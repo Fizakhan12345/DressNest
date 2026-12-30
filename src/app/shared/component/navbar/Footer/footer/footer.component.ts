@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SiteService } from '../../../../../core/services/site.service';
 
 @Component({
   selector: 'app-footer',
@@ -10,7 +11,8 @@ import { RouterLink } from '@angular/router';
 })
 
 export class FooterComponent {
-  gmail:string ='fizakhan60611@gmail.com';
+  /** Change these at /admin, Pages and settings */
+  store = inject(SiteService).store;
   year = new Date().getFullYear();
 
 }

@@ -1,0 +1,80 @@
+.tab {
+  @apply relative pb-3 text-soft whitespace-nowrap transition-colors hover:text-ink;
+  &::after {
+    content: ""; @apply absolute inset-x-0 bottom-0 h-[3px] bg-maroon;
+    transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+  }
+  &.on { @apply text-ink font-medium; }
+  &.on::after { transform: none; }
+}
+
+.order {
+  @apply mb-5 border border-line bg-white transition-colors;
+  &:hover, &.open { @apply border-maroon/40; }
+}
+.head { @apply w-full flex items-center gap-4 sm:gap-7 p-4 sm:p-6; }
+
+/* Photos lie on each other like a small pile, and spread out when opened */
+.stack {
+  @apply relative shrink-0;
+  width: 84px; height: 96px;
+  img {
+    @apply absolute top-0 left-0 w-[68px] h-[90px] object-cover bg-denim-tint border-2 border-white;
+    z-index: calc(3 - var(--n));
+    transform: translateX(calc(var(--n) * 8px)) rotate(calc(var(--n) * 5deg));
+    transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+  }
+}
+.head:hover .stack img { transform: translateX(calc(var(--n) * 13px)) rotate(calc(var(--n) * 8deg)); }
+
+.status {
+  @apply inline-block px-2.5 py-0.5 text-sm bg-maroon-tint text-maroon;
+  &.shipped { @apply bg-denim-tint text-[#33506f]; }
+  &.delivered { @apply bg-green-50 text-green-900; }
+  &.return_requested { background: #fbf0dc; color: #744a0c; }
+  &.returned { background: #efeae4; color: #55452f; }
+  &.cancelled { @apply bg-gray-100 text-soft; }
+}
+
+.arrow {
+  @apply shrink-0 w-6 h-6 text-soft;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  transition: transform .35s;
+}
+.open .arrow { transform: rotate(180deg); }
+
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .45s cubic-bezier(.2, .7, .2, 1), visibility .45s;
+}
+.open .more { grid-template-rows: 1fr; visibility: visible; }
+
+/* The line fills up to the current step when the order opens */
+.track {
+  @apply relative grid grid-cols-3 text-soft;
+  --line: calc(100% * 2 / 3);
+  &::before, &::after {
+    content: ""; @apply absolute h-[3px] bg-line;
+    top: 15px; left: 16px; width: var(--line);
+  }
+  &::after {
+    @apply bg-maroon;
+    width: calc(var(--line) * var(--done) / 2);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .9s .25s cubic-bezier(.2, .7, .2, 1);
+  }
+  li {
+    @apply relative pt-11 pr-3 text-sm;
+    &::before {
+      content: ""; @apply absolute z-10 top-0 left-0 w-8 h-8 rounded-full bg-white border-[3px] border-line;
+    }
+  }
+  strong { @apply block text-base font-medium; }
+  .done { strong { @apply text-ink; } &::before { @apply bg-maroon border-maroon; } }
+  .done::after { content: "✓"; @apply absolute z-20 top-0 left-0 w-8 h-8 grid place-items-center text-white; }
+}
+.open .track::after { transform: none; }
+.open .now::before { animation: ring 1.8s ease-out infinite; }
+@keyframes ring { from { box-shadow: 0 0 0 0 rgba(92, 26, 34, .4); } 70%, to { box-shadow: 0 0 0 12px rgba(92, 26, 34, 0); } }

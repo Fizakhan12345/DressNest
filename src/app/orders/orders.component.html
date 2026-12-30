@@ -1,0 +1,125 @@
+<section class="bg-denim-tint">
+  <div class="wrap pt-10 lg:pt-14">
+    <h1 class="title-xl">My orders</h1>
+    <p class="mt-2 text-lg text-soft">Follow a parcel, or look back at what you bought.</p>
+
+    <div class="flex gap-6 sm:gap-9 mt-8 overflow-x-auto" role="group" aria-label="Show">
+      <button type="button" *ngFor="let f of filters" class="tab" [class.on]="filter === f.value" [attr.aria-pressed]="filter === f.value" (click)="filter = f.value">
+        {{ f.label }} ({{ count(f.value) }})
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="wrap py-8 lg:py-12">
+  <!-- Loading -->
+  <div *ngIf="loading && !shop.orders().length" role="status" aria-label="Loading orders" class="space-y-5">
+    <div *ngFor="let n of [1,2,3]" class="h-32 bg-denim-tint animate-pulse"></div>
+  </div>
+
+  <div *ngIf="error" class="py-14 text-center">
+    <p class="title-md">{{ error }}</p>
+    <button type="button" class="btn mt-5" (click)="load()">Try again</button>
+  </div>
+
+  <div *ngIf="!loading && !error && !visible.length" class="py-14 text-center animate-panel">
+    <p class="title-lg">{{ shop.orders().length ? 'Nothing here right now' : 'No orders yet' }}</p>
+    <p class="mt-2 text-soft">{{ shop.orders().length ? 'Your other orders are under All.' : 'Your first order will show up here with live tracking.' }}</p>
+    <a routerLink="/products" class="btn mt-6">Shop all products</a>
+  </div>
+
+  <article *ngFor="let o of visible; trackBy: byId; let i = index" class="order" [class.open]="openId === o.order_id" [appReveal]="(i % 4) * 70">
+    <!-- Always visible: tap to open -->
+    <button type="button" class="head" (click)="toggle(o)" [attr.aria-expanded]="openId === o.order_id" [attr.aria-controls]="'order-' + o.order_id">
+      <span class="stack" aria-hidden="true">
+        <img *ngFor="let item of o.items.slice(0, 3); let n = index" [style.--n]="n" [src]="api.imageUrl(item.image)" alt=""
+             onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+      </span>
+      <span class="flex-1 min-w-0 text-left">
+        <span class="status" [ngClass]="o.status">{{ statusText[o.status] }}</span>
+        <span class="block mt-2 font-display font-semibold text-xl sm:text-2xl leading-tight">
+          {{ o.items.length ? o.items[0].name : 'Order' }}<ng-container *ngIf="o.items.length > 1"> and {{ o.items.length - 1 }} more</ng-container>
+        </span>
+        <span class="block mt-1 text-soft">DN{{ o.order_id }}, {{ o.created_at | date:'d MMMM y' }}</span>
+        <span class="block sm:hidden mt-1 font-medium">{{ o.total | money }}</span>
+      </span>
+      <span class="hidden sm:block text-right">
+        <span class="block text-lg font-medium">{{ o.total | money }}</span>
+        <span class="block text-soft">{{ pieces(o) }} {{ pieces(o) === 1 ? 'piece' : 'pieces' }}</span>
+      </span>
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+
+    <!-- Details -->
+    <div class="more" [id]="'order-' + o.order_id">
+      <div class="overflow-hidden">
+        <div class="p-5 sm:p-7 border-t border-line">
+          <p *ngIf="o.status === 'cancelled'" class="alert-note">This order was cancelled. You do not need to pay anything on delivery.</p>
+          <p *ngIf="o.status === 'return_requested'" class="alert-note mb-7">We are looking at your return and will email you when it is decided. Keep the items unused, with their tags.</p>
+          <p *ngIf="o.status === 'returned'" class="alert-note mb-7">We have your items back. We will contact you about your refund.</p>
+          <p *ngIf="o.status === 'delivered' && o.return_reason" class="alert-note mb-7">We could not accept your return for this order. If you have a question, please contact us.</p>
+
+          <ol *ngIf="o.status !== 'cancelled'" class="track" [style.--done]="step(o)">
+            <li *ngFor="let s of steps; let n = index" [class.done]="n <= step(o)" [class.now]="n === step(o)">
+              <strong>{{ s.title }}</strong><span class="hidden sm:block">{{ s.text }}</span>
+            </li>
+          </ol>
+
+          <div *ngIf="o.status === 'shipped' && (o.courier || o.tracking_no || o.tracking_url)" class="flex flex-wrap items-center gap-x-8 gap-y-3 mt-8 p-5 bg-denim-tint">
+            <p *ngIf="o.courier"><span class="block text-sm text-soft">Courier</span><strong class="font-medium">{{ o.courier }}</strong></p>
+            <p *ngIf="o.tracking_no"><span class="block text-sm text-soft">Tracking number</span><strong class="font-medium break-all">{{ o.tracking_no }}</strong></p>
+            <a *ngIf="o.tracking_url" [href]="o.tracking_url" target="_blank" rel="noopener" class="btn sm:ml-auto">Follow the parcel</a>
+          </div>
+          <p *ngIf="o.admin_note" class="mt-6 p-5 border border-line whitespace-pre-line"><span class="block text-sm text-soft">Message from the shop</span>{{ o.admin_note }}</p>
+
+          <div class="grid lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-14 mt-8">
+            <ul class="border-t border-line">
+              <li *ngFor="let item of o.items" class="flex items-center gap-4 py-4 border-b border-line">
+                <a [routerLink]="['/products', item.product_id]" class="shrink-0"><img [src]="api.imageUrl(item.image)" [alt]="item.name" class="w-16 h-[84px] object-cover bg-denim-tint" onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" /></a>
+                <div class="flex-1 min-w-0">
+                  <a [routerLink]="['/products', item.product_id]" class="font-display font-semibold text-xl leading-tight hover:text-maroon">{{ item.name }}</a>
+                  <p class="text-soft">{{ item.size ? 'Size ' + item.size + ', quantity' : 'Quantity' }} {{ item.quantity }}</p>
+                </div>
+                <p class="whitespace-nowrap">{{ item.price * item.quantity | money }}</p>
+              </li>
+            </ul>
+
+            <div class="space-y-6">
+              <dl class="space-y-2">
+                <div class="flex justify-between"><dt class="text-soft">Subtotal</dt><dd>{{ subtotal(o) | money }}</dd></div>
+                <div class="flex justify-between"><dt class="text-soft">Shipping</dt><dd>{{ +o.shipping_fee ? (o.shipping_fee | money) : 'Free' }}</dd></div>
+                <div class="flex justify-between pt-2 border-t border-line text-lg font-medium"><dt>Total</dt><dd>{{ o.total | money }}</dd></div>
+              </dl>
+              <address *ngIf="o.address1" class="not-italic leading-relaxed">
+                <span class="text-soft">{{ step(o) === 2 && o.status !== 'cancelled' ? 'Delivered to' : 'Delivering to' }}</span><br />
+                {{ o.name }}<br />{{ o.address1 }}<ng-container *ngIf="o.address2">, {{ o.address2 }}</ng-container><br />
+                {{ o.city }}, {{ o.state }} {{ o.pincode }}<br />{{ o.phone }}
+              </address>
+              <div class="flex flex-wrap gap-x-6 gap-y-3">
+                <button *ngIf="o.can_cancel" type="button" class="link" [attr.aria-expanded]="asking === 'cancel'" (click)="ask('cancel')">Cancel order</button>
+                <button *ngIf="o.can_return" type="button" class="link" [attr.aria-expanded]="asking === 'return'" (click)="ask('return')">Return items</button>
+                <a routerLink="/help/contact" class="link">Get help with this order</a>
+              </div>
+
+              <form *ngIf="asking && openId === o.order_id" class="p-5 bg-denim-tint animate-panel" (ngSubmit)="send(o)">
+                <fieldset>
+                  <legend class="title-md mb-3">{{ asking === 'cancel' ? 'Why do you want to cancel?' : 'Why do you want to return it?' }}</legend>
+                  <label *ngFor="let r of reasons[asking]" class="flex items-center gap-3 py-1.5 cursor-pointer">
+                    <input type="radio" name="reason" [value]="r" [(ngModel)]="reason" class="w-4 h-4 accent-maroon" />{{ r }}
+                  </label>
+                </fieldset>
+                <textarea name="detail" rows="2" maxlength="400" class="input mt-3" [(ngModel)]="detail" placeholder="Tell us more (if you like)" aria-label="Tell us more"></textarea>
+                <p *ngIf="asking === 'return'" class="mt-2 text-sm text-soft">Read our <a routerLink="/returns" class="link">return policy</a> first.</p>
+                <p *ngIf="askError" class="field-error" role="alert">{{ askError }}</p>
+                <div class="flex flex-wrap gap-3 mt-4">
+                  <button type="submit" class="btn px-5" [disabled]="sending">{{ sending ? 'Sending…' : asking === 'cancel' ? 'Cancel this order' : 'Ask for a return' }}</button>
+                  <button type="button" class="btn-line px-5" (click)="asking = null">{{ asking === 'cancel' ? 'Keep order' : 'Keep items' }}</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</div>

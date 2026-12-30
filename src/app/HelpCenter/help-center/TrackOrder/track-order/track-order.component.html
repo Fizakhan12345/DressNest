@@ -35,6 +35,11 @@
         <li *ngFor="let s of stages; let i = index" [class.done]="i <= stageIndex">{{ statusText[s] }}</li>
       </ol>
 
+      <p *ngIf="o.tracking_no || o.courier || o.tracking_url" class="mt-6 p-4 bg-denim-tint">
+        <span *ngIf="o.courier || o.tracking_no" class="block">{{ o.courier || 'Tracking number' }}<strong *ngIf="o.tracking_no" class="font-medium"> {{ o.tracking_no }}</strong></span>
+        <a *ngIf="o.tracking_url" [href]="o.tracking_url" target="_blank" rel="noopener" class="link">Follow the parcel on the courier's website</a>
+      </p>
+
       <ul class="mt-6 border-t border-line text-sm">
         <li *ngFor="let i of o.items" class="flex justify-between gap-4 py-2 border-b border-line">
           <span>{{ i.name }}{{ i.size ? ' (' + i.size + ')' : '' }} × {{ i.quantity }}</span>

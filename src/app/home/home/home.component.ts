@@ -3,8 +3,9 @@ import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
-import { CATEGORIES, OCCASIONS, Occasion } from '../../core/config/categories';
+import { OCCASIONS, Occasion } from '../../core/config/categories';
 import { Product } from '../../core/services/shop.service';
+import { SiteService } from '../../core/services/site.service';
 import { ToastService } from '../../core/services/toast.service';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { MoneyPipe } from '../../shared/money.pipe';
@@ -21,12 +22,10 @@ export class HomeComponent implements OnInit {
   private toast = inject(ToastService);
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** One card per category, copied because a photo can switch to its fallback */
-  categories = CATEGORIES.map(c => ({ ...c }));
+  /** One card per category, new ones from the admin page too */
+  categories = inject(SiteService).categories;
 
   headline = 'Elevate every moment with fashion that speaks elegance.'.split(' ');
-
-  band = CATEGORIES;
 
   products: Product[] = [];
 

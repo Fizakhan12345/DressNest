@@ -17,6 +17,8 @@ import { AdminLoginComponent } from './admin/admin-login.component';
 import { AddProductComponent } from './admin/product-components/add-product.component';
 import { ProductDetailComponent } from './product/product-detail/product-detail.component';
 import { AdminDashboardComponent } from './admin/dashboard/admin-dashboard.component';
+import { WishlistComponent } from './wishlist/wishlist.component';
+import { OrdersComponent } from './orders/orders.component';
 import { PolicyComponent } from './policy/policy.component';
 import { adminGuard, authGuard } from './core/guards/auth.guard';
 
@@ -28,6 +30,8 @@ export const routes: Routes = [
   { path: 'products/:id', component: ProductDetailComponent },
   { path: 'collections', component: CollectionComponent },
   { path: 'collections/:slug', redirectTo: 'collections' },
+  { path: 'wishlist', component: WishlistComponent },
+  { path: 'orders', component: OrdersComponent, canActivate: [authGuard] },
   { path: 'about', component: AboutusComponent },
   { path: 'returns', component: PolicyComponent, data: { policy: 'returns' } },
   { path: 'shipping', component: PolicyComponent, data: { policy: 'shipping' } },

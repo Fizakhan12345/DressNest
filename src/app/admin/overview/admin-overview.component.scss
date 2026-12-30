@@ -1,0 +1,22 @@
+.todo {
+  @apply w-full flex items-baseline gap-4 py-4 border-b border-line text-left text-lg transition-colors hover:text-maroon;
+  strong { @apply font-display font-semibold text-4xl leading-none text-maroon min-w-[2.2ch]; }
+  span { transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+  &:hover span { transform: translateX(6px); }
+}
+.bar {
+  @apply flex gap-[3px] h-10;
+  animation: open .9s cubic-bezier(.2, .7, .2, 1);
+  span { min-width: 8px; }
+}
+@keyframes open { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.row { @apply w-full flex items-center gap-3 py-3 transition-colors hover:text-maroon; }
+.dot { @apply w-3 h-3 shrink-0; }
+
+.pending { background: #5c1a22; }
+.paid { background: #a4545f; }
+.shipped { background: #4f7297; }
+.delivered { background: #2f7050; }
+.cancelled { background: #aab2bb; }
+.return_requested { background: #d49a45; }
+.returned { background: #7d6a55; }

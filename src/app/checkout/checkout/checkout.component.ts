@@ -23,7 +23,7 @@ export class CheckoutComponent {
   step       = 1;            // 1 = address, 2 = payment
   payMethod  = 'cod';        // card and upi need a payment gateway first
   shipMethod = 'std';        // std | xprs
-  placedOrder: { order_id: number; total: number } | null = null;
+  placedOrder: { order_id: number; total: number; email_sent?: boolean } | null = null;
   placing    = false;
 
   /** Kept here so nothing is lost when moving between the two steps */

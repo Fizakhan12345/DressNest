@@ -1,0 +1,6 @@
+.order { @apply grid md:grid-cols-[1fr_1fr] lg:grid-cols-[1fr_1fr_1.15fr] gap-6 lg:gap-10 py-8 border-t border-line transition-opacity; }
+.pill {
+  @apply px-4 py-1.5 border border-line whitespace-nowrap transition-colors hover:border-maroon;
+  span { @apply text-soft tabular-nums; }
+  &.on { @apply bg-maroon border-maroon text-white; span { @apply text-white/75; } }
+}

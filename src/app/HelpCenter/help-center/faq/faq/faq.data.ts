@@ -5,7 +5,7 @@ export interface Faq {
   expanded: boolean;
 }
 
-/** Used by the FAQ page, and by the Help Center to count answers per topic */
+/** The first texts of the FAQ and policy pages. After saving at /admin, Pages and settings, the saved ones show instead. */
 export const FAQS: Faq[] = [
  {
     question: 'What is your return policy?',
@@ -113,7 +113,7 @@ export const FAQS: Faq[] = [
   {
     question: 'Who is your Grievance Officer under the Consumer Protection Rules 2020?',
     answer:
-      'Grievance Officer: Ms. Aditi Sharma<br>Email: grievance@trendyvastra.com<br>Phone: +91‑22‑4890‑4585<br>Office hours: Mon‑Fri 10 AM – 6 PM (IST)',
+      'Grievance Officer: Ms. Aditi Sharma\nEmail: grievance@trendyvastra.com\nPhone: +91‑22‑4890‑4585\nOffice hours: Mon‑Fri 10 AM – 6 PM (IST)',
     category: 'Legal',
     expanded: false
   }

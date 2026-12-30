@@ -25,6 +25,7 @@ export class TrackOrderComponent {
 
   get stageIndex() {
     const status = this.orderStatus?.status;
+    if (status === 'return_requested' || status === 'returned') return 2;
     return status === 'paid' ? 0 : this.stages.indexOf(status!);
   }
 

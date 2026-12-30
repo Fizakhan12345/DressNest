@@ -6,10 +6,16 @@
   <div class="relative w-full max-w-md bg-white p-6 sm:p-10 animate-panel">
     <div>
       <h1 class="title-xl">Welcome back</h1>
-      <p class="mt-2 mb-8 text-soft">Login to your account</p>
+      <p class="mt-2 mb-6 text-soft">Login to your account</p>
+
+      <!-- Two ways in. The maroon block slides to the chosen one. -->
+      <div class="ways" role="tablist" [class.right]="mode === 'otp'">
+        <button type="button" role="tab" [attr.aria-selected]="mode === 'password'" [class.on]="mode === 'password'" (click)="setMode('password')">Password</button>
+        <button type="button" role="tab" [attr.aria-selected]="mode === 'otp'" [class.on]="mode === 'otp'" (click)="setMode('otp')">OTP by email</button>
+      </div>
 
       <!-- The button submits the form, so login() runs once per click -->
-      <form #f="ngForm" (ngSubmit)="login()" class="space-y-5">
+      <form *ngIf="mode === 'password'" #f="ngForm" (ngSubmit)="login()" class="space-y-5 animate-panel">
         <div>
           <label class="label" for="email">Email</label>
           <input id="email" type="email" [(ngModel)]="email" name="email" autocomplete="email" class="input" required email />
@@ -29,6 +35,38 @@
         <button type="submit" [disabled]="isLoading || f.invalid" class="btn w-full">
           {{ isLoading ? 'Logging in...' : 'Login' }}
         </button>
+      </form>
+
+      <!-- OTP 1: where to send it -->
+      <form *ngIf="mode === 'otp' && !otpSent" #o="ngForm" (ngSubmit)="sendOtp()" class="space-y-5 animate-panel">
+        <div>
+          <label class="label" for="otpEmail">Email</label>
+          <input id="otpEmail" type="email" [(ngModel)]="email" name="otpEmail" autocomplete="email" class="input" required email />
+          <p class="mt-1.5 text-sm text-soft">We will email you a 6-digit code. No password needed.</p>
+        </div>
+        <p class="alert-error animate-panel" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+        <button type="submit" class="btn w-full" [disabled]="isLoading || o.invalid || wait > 0">
+          {{ isLoading ? 'Sending code...' : wait > 0 ? 'Send code (' + wait + ')' : 'Send code' }}
+        </button>
+      </form>
+
+      <!-- OTP 2: the code. Six boxes are drawn under one real field, so paste and autofill work. -->
+      <form *ngIf="mode === 'otp' && otpSent" (ngSubmit)="verifyOtp()" class="space-y-5 animate-panel">
+        <div>
+          <label class="label" for="otp">Enter the code sent to <strong class="font-medium text-ink break-all">{{ email }}</strong></label>
+          <div class="code" [class.busy]="isLoading" [class.wrong]="errorMessage && !otp">
+            <span *ngFor="let n of [0,1,2,3,4,5]" [class.now]="n === otp.length" [class.full]="n < otp.length" aria-hidden="true">{{ otp[n] }}</span>
+            <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                   [ngModel]="otp" (ngModelChange)="onOtp($event)" />
+          </div>
+        </div>
+        <p class="alert-error animate-panel" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+        <button type="submit" class="btn w-full" [disabled]="isLoading || otp.length !== 6">{{ isLoading ? 'Checking...' : 'Login' }}</button>
+        <p class="flex flex-wrap justify-between gap-2 text-sm">
+          <button type="button" class="link" (click)="changeEmail()">Change email</button>
+          <span *ngIf="wait > 0" class="text-soft">New code in {{ wait }} seconds</span>
+          <button *ngIf="wait <= 0" type="button" class="link" (click)="sendOtp()">Send a new code</button>
+        </p>
       </form>
 
       <p class="mt-8 text-soft">

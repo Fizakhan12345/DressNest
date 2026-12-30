@@ -1,0 +1,6 @@
+.page {
+  @apply lg:block lg:w-full px-4 py-2.5 text-left whitespace-nowrap border-b-2 lg:border-b-0 lg:border-l-2 border-line text-soft transition-colors hover:text-ink;
+  &.on { @apply border-maroon text-ink font-medium bg-maroon-tint; }
+}
+.entry { @apply pt-6 border-t border-line; }
+.save { @apply sticky bottom-0 z-10 flex items-center gap-5 py-4 bg-white border-t border-line; }

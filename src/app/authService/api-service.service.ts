@@ -40,6 +40,13 @@ login(email: string, password: string): Observable<any> {
     observe: 'response'  // ← full response headers + body milega
   });
 }
+// Login without a password: a 6-digit code by email
+sendLoginOtp(email: string): Observable<any> {
+  return this.http.post(`${this.BASE_URL}/login-otp/send`, { email });
+}
+verifyLoginOtp(email: string, otp: string): Observable<any> {
+  return this.http.post(`${this.BASE_URL}/login-otp/verify`, { email, otp });
+}
 addToCart(userId: number, variantId: number, qty: number): Observable<any> {
   return this.http.post(`${this.API_URL}/cart/add`, {
     user_id: userId,
@@ -74,6 +81,12 @@ placeOrder(data: any): Observable<any> {
 getOrders(): Observable<any[]> {
   return this.http.get<any[]>(`${this.API_URL}/orders`);
 }
+cancelOrder(orderId: number, reason: string): Observable<any> {
+  return this.http.post(`${this.API_URL}/orders/${orderId}/cancel`, { reason });
+}
+returnOrder(orderId: number, reason: string): Observable<any> {
+  return this.http.post(`${this.API_URL}/orders/${orderId}/return`, { reason });
+}
 trackOrder(order: string, contact: string): Observable<any> {
   return this.http.post(`${this.API_URL}/orders/track`, { order, contact });
 }
@@ -101,11 +114,35 @@ updateProfile(data: any): Observable<any> {
 private adminHeaders() {
   return { headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` } };
 }
-adminOrders(): Observable<any[]> {
-  return this.http.get<any[]>(`${this.API_URL}/admin/orders`, this.adminHeaders());
+adminOrders(status = ''): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/admin/orders`, { ...this.adminHeaders(), params: status ? { status } : {} });
 }
-adminSetStatus(orderId: number, status: string): Observable<any> {
-  return this.http.patch(`${this.API_URL}/admin/orders/${orderId}`, { status }, this.adminHeaders());
+/** details: courier, tracking_no, tracking_url and a note for the customer */
+adminSetStatus(orderId: number, status: string, details: Record<string, string> = {}): Observable<any> {
+  return this.http.patch(`${this.API_URL}/admin/orders/${orderId}`, { status, ...details }, this.adminHeaders());
+}
+adminSummary(): Observable<any> {
+  return this.http.get(`${this.API_URL}/admin/summary`, this.adminHeaders());
+}
+adminUsers(q: string, page: number): Observable<any> {
+  return this.http.get(`${this.API_URL}/admin/users`, { ...this.adminHeaders(), params: { q, page } });
+}
+adminUserOrders(userId: number): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/admin/users/${userId}/orders`, this.adminHeaders());
+}
+adminCategories(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/admin/categories`, this.adminHeaders());
+}
+/** id null adds a new category */
+adminSaveCategory(id: number | null, data: FormData): Observable<any> {
+  const url = `${this.API_URL}/admin/categories`;
+  return id ? this.http.put(`${url}/${id}`, data, this.adminHeaders()) : this.http.post(url, data, this.adminHeaders());
+}
+adminDeleteCategory(id: number): Observable<any> {
+  return this.http.delete(`${this.API_URL}/admin/categories/${id}`, this.adminHeaders());
+}
+adminSaveSite(section: string, value: any): Observable<any> {
+  return this.http.put(`${this.API_URL}/admin/site/${section}`, value, this.adminHeaders());
 }
 adminUpdateProduct(productId: number, formData: FormData): Observable<any> {
   return this.http.put(`${this.API_URL}/admin/products/${productId}`, formData, this.adminHeaders());
@@ -121,6 +158,11 @@ adminDeleteProduct(productId: number): Observable<any> {
 }
 adminMessages(): Observable<any[]> {
   return this.http.get<any[]>(`${this.API_URL}/contact`, this.adminHeaders());
+}
+
+/** Texts and contact details saved in the admin page */
+getSite(): Observable<any> {
+  return this.http.get(`${this.API_URL}/site`);
 }
 
 getCategories(): Observable<any[]> {

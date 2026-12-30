@@ -6,8 +6,10 @@
     <h1 class="title-xl">Order placed</h1>
     <p class="mt-4 text-lg">Your order number is <strong class="whitespace-nowrap">DN{{ o.order_id }}</strong></p>
     <p class="mt-1 text-soft">{{ address.name }}, {{ address.city }}. Please keep {{ o.total | money }} ready for cash on delivery.</p>
+    <p *ngIf="o.email_sent" class="mt-4 text-soft">We sent a confirmation to {{ address.email }}.</p>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <a routerLink="/help/track-order" [queryParams]="{ order: 'DN' + o.order_id }" class="btn">Track this order</a>
+      <a routerLink="/orders" class="btn">See my orders</a>
+      <a routerLink="/help/track-order" [queryParams]="{ order: 'DN' + o.order_id }" class="btn-line">Track this order</a>
       <a routerLink="/products" class="btn-line">Continue shopping</a>
     </div>
   </section>

@@ -1,0 +1,32 @@
+.card {
+  animation: arrive .55s cubic-bezier(.2, .7, .2, 1) backwards;
+  transition: opacity .28s, transform .28s;
+  &.leaving { opacity: 0; transform: scale(.92); }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(26px); } }
+
+.photo {
+  @apply block w-full h-full transition-opacity;
+  img { @apply w-full h-full object-cover; transition: transform .8s cubic-bezier(.2, .7, .2, 1), opacity .45s; }
+  .second { @apply absolute inset-0 opacity-0; }
+  &.faded { @apply opacity-50; }
+}
+.card:hover .photo img { transform: scale(1.04); }
+.card:hover .second { opacity: 1; }
+
+.heart {
+  @apply absolute top-2.5 right-2.5 w-11 h-11 grid place-items-center rounded-full bg-white text-maroon;
+  svg {
+    width: 22px; height: 22px;
+    fill: currentColor; stroke: currentColor; stroke-width: 1.7;
+    transition: transform .3s cubic-bezier(.3, 1.8, .5, 1), fill .2s;
+  }
+  &:hover svg { fill: transparent; transform: scale(1.12); }
+}
+
+.beat {
+  width: 64px; height: 64px; margin: 0 auto;
+  fill: none; stroke: #5c1a22; stroke-width: 1.2;
+  animation: beat 1.8s ease-in-out infinite;
+}
+@keyframes beat { 0%, 40%, 100% { transform: none; } 15% { transform: scale(1.14); } 28% { transform: scale(1.04); } }

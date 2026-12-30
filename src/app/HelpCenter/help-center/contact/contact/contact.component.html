@@ -34,16 +34,15 @@
       <dl class="mt-5 space-y-4">
         <div>
           <dt class="text-sm text-soft">Email</dt>
-          <dd><a href="mailto:info@trendyvastra.com" class="link">info&#64;trendyvastra.com</a></dd>
+          <dd><a [href]="'mailto:' + store().email" class="link break-all">{{ store().email }}</a></dd>
         </div>
         <div>
           <dt class="text-sm text-soft">Telephone</dt>
-          <dd><a href="tel:+6498024853" class="link">+64 9 802 4853</a></dd>
+          <dd><a [href]="'tel:' + store().phone.replaceAll(' ', '')" class="link">{{ store().phone }}</a></dd>
         </div>
         <div>
-          <dt class="text-sm text-soft">Opening hours (GMT+13)</dt>
-          <dd>Monday to Friday: 8 AM to 7 PM</dd>
-          <dd>Saturday and Sunday: Closed</dd>
+          <dt class="text-sm text-soft">Opening hours</dt>
+          <dd class="whitespace-pre-line">{{ store().hours }}</dd>
         </div>
       </dl>
       <p class="mt-6 pt-5 border-t border-denim/20">

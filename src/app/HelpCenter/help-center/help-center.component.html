@@ -38,7 +38,7 @@
           <path [attr.d]="cat.iconPath" />
         </svg>
         <span class="block mt-4 text-lg font-medium">{{ cat.title }}</span>
-        <span class="block text-soft">{{ cat.articles }} {{ cat.articles === 1 ? 'article' : 'articles' }}</span>
+        <span class="block text-soft">{{ articles(cat.title) }} {{ articles(cat.title) === 1 ? 'article' : 'articles' }}</span>
       </a>
     </div>
   </section>

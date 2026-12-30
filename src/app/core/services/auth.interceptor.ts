@@ -11,7 +11,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const injector = inject(Injector);
   const token = typeof localStorage === 'undefined' ? null : localStorage.getItem('token');
   const ours = req.url.startsWith(environment.apiUrl + '/');
-  if (!ours || !token || req.headers.has('Authorization') || req.url.includes('/admin/') || req.url.endsWith('/auth/login')) {
+  if (!ours || !token || req.headers.has('Authorization') || req.url.includes('/admin/') || req.url.includes('/auth/login')) {
     return next(req);
   }
 
@@ -22,7 +22,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         injector.get(ShopService).signOut();
         injector.get(ToastService).error('Your session has ended. Please login again.');
         const router = injector.get(Router);
-        if (/^\/(profile|check-out)/.test(router.url)) router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+        if (/^\/(profile|orders|check-out)/.test(router.url)) router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
       }
       return throwError(() => err);
     }),

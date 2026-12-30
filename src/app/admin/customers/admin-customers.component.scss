@@ -1,0 +1,7 @@
+.who { @apply grid gap-5 py-6 items-center lg:grid-cols-[1.1fr_1.4fr_160px]; }
+.numbers {
+  @apply grid grid-cols-3 sm:grid-cols-5 gap-3;
+  dt { @apply text-sm text-soft; }
+  dd { @apply text-xl font-medium tabular-nums; }
+  .none dd { @apply font-normal text-soft/50; }
+}

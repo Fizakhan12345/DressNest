@@ -43,7 +43,7 @@
 <nav class="band" aria-label="Categories">
   <div class="band-track">
     <ul *ngFor="let copy of [0, 1]" [attr.aria-hidden]="copy === 1 || null">
-      <li *ngFor="let c of band">
+      <li *ngFor="let c of categories()">
         <a routerLink="/products" [queryParams]="{ category: c.category }" [attr.tabindex]="copy === 1 ? -1 : null">{{ c.title }}</a>
       </li>
     </ul>
@@ -56,7 +56,7 @@
   <p class="mt-2 mb-8 lg:mb-10 text-lg text-soft">Pick a style to see everything in it.</p>
 
   <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-6 lg:gap-x-8 lg:gap-y-12">
-    <a *ngFor="let c of categories; let i = index" class="category" [appReveal]="(i % 3) * 100"
+    <a *ngFor="let c of categories(); let i = index" class="category" [appReveal]="(i % 3) * 100"
        routerLink="/products" [queryParams]="{ category: c.category }">
       <span class="category-photo">
         <img [src]="c.image" (error)="c.image = c.fallback" alt="" loading="lazy" [style.object-position]="c.focus" />

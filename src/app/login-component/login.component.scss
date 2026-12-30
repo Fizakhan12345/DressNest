@@ -1,0 +1,33 @@
+.ways {
+  @apply relative grid grid-cols-2 mb-7 border border-line;
+
+  &::before {
+    content: "";
+    @apply absolute inset-y-0 left-0 w-1/2 bg-maroon;
+    transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+  }
+  &.right::before { transform: translateX(100%); }
+
+  button { @apply relative py-2.5 transition-colors duration-300; }
+  .on { @apply text-white; }
+}
+
+.code {
+  @apply relative grid grid-cols-6 gap-2;
+
+  span {
+    @apply h-14 grid place-items-center border border-line text-2xl font-medium transition-colors;
+  }
+  .full { @apply border-maroon bg-maroon-tint text-maroon; animation: drop .22s ease; }
+  &:focus-within .now { @apply border-maroon; box-shadow: 0 0 0 3px rgba(92, 26, 34, .12); }
+
+  /* The real field lies invisibly over the boxes */
+  input { @apply absolute inset-0 w-full h-full opacity-0 cursor-text; font-size: 16px; }
+
+  &.busy .full { animation: wave .7s ease infinite alternate; }
+  &.busy span:nth-child(2n) { animation-delay: .12s; }
+  &.wrong { animation: shake .4s ease; }
+}
+@keyframes drop  { from { transform: translateY(-8px); opacity: .3; } }
+@keyframes wave  { to { transform: translateY(-5px); } }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }

@@ -4,13 +4,13 @@
 
   <input type="search" class="input mt-8" [(ngModel)]="search" placeholder="Search for answers" aria-label="Search for answers" />
   <div class="flex flex-wrap gap-2 mt-4" role="group" aria-label="Topic">
-    <button type="button" *ngFor="let c of [''].concat(categories)" (click)="category = c" [attr.aria-pressed]="category === c"
+    <button type="button" *ngFor="let c of [''].concat(categories())" (click)="category = c" [attr.aria-pressed]="category === c"
             class="px-4 py-1.5 border transition-colors"
             [ngClass]="category === c ? 'bg-maroon border-maroon text-white' : 'border-line hover:border-maroon'">{{ c || 'All' }}</button>
   </div>
 
   <div class="mt-8 border-t border-line">
-    <ng-container *ngFor="let faq of faqs; let i = index">
+    <ng-container *ngFor="let faq of faqs(); let i = index">
       <div *ngIf="isVisible(faq)" class="border-b border-line">
         <h2>
           <button type="button" class="w-full flex items-start justify-between gap-6 py-5 text-left hover:text-maroon transition-colors"
@@ -22,7 +22,7 @@
         </h2>
         <div class="answer" [class.open]="faq.expanded" [id]="'faq-' + i">
           <div class="overflow-hidden">
-            <p class="pb-6 max-w-prose leading-relaxed text-soft" [innerHTML]="faq.answer"></p>
+            <p class="pb-6 max-w-prose leading-relaxed text-soft whitespace-pre-line">{{ faq.answer }}</p>
           </div>
         </div>
       </div>

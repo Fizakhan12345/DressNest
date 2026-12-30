@@ -1,0 +1,42 @@
+<div *ngIf="!summary" class="h-64 mt-8 bg-denim-tint animate-pulse" role="status" aria-label="Loading"></div>
+
+<div *ngIf="summary as s" class="animate-panel">
+  <section class="grid lg:grid-cols-[1fr_1.35fr] gap-10 lg:gap-16 py-10">
+    <div>
+      <h2 class="title-lg mb-4">Waiting for you</h2>
+      <p *ngIf="!waiting && !returns && !soldOut" class="py-4 text-lg text-soft">All done. Nothing is waiting.</p>
+      <ul class="border-t border-line">
+        <li *ngIf="waiting"><button type="button" class="todo" (click)="open.emit({ tab: 'orders', status: 'pending,paid' })">
+          <strong>{{ waiting }}</strong><span>{{ waiting === 1 ? 'order' : 'orders' }} to pack and ship</span></button></li>
+        <li *ngIf="returns"><button type="button" class="todo" (click)="open.emit({ tab: 'orders', status: 'return_requested' })">
+          <strong>{{ returns }}</strong><span>return {{ returns === 1 ? 'request' : 'requests' }} to answer</span></button></li>
+        <li *ngIf="soldOut"><button type="button" class="todo" (click)="open.emit({ tab: 'products' })">
+          <strong>{{ soldOut }}</strong><span>{{ soldOut === 1 ? 'product' : 'products' }} sold out</span></button></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="title-lg mb-4">Orders by status</h2>
+      <!-- Every order is part of the bar. It grows when the page opens. -->
+      <div class="bar" *ngIf="s.orders" aria-hidden="true">
+        <ng-container *ngFor="let st of statuses">
+          <span *ngIf="s.by_status[st.value]" [class]="st.value" [style.flex-grow]="s.by_status[st.value]"></span>
+        </ng-container>
+      </div>
+      <ul class="grid sm:grid-cols-2 gap-x-10 mt-4">
+        <li *ngFor="let st of statuses" class="border-b border-line">
+          <button type="button" class="row" (click)="open.emit({ tab: 'orders', status: st.value })">
+            <span class="dot" [ngClass]="st.value"></span><span class="flex-1 text-left">{{ st.label }}</span>
+            <span class="font-medium tabular-nums">{{ s.by_status[st.value] }}</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <dl class="grid sm:grid-cols-3 gap-6 sm:gap-10 p-6 sm:p-8 bg-denim-tint">
+    <div><dt class="text-soft">All orders</dt><dd class="title-md">{{ s.orders }}</dd><dd class="text-sm text-soft">{{ s.orders_week }} in the last 7 days</dd></div>
+    <div><dt class="text-soft">Registered customers</dt><dd class="title-md">{{ s.customers }}</dd><dd class="text-sm text-soft">{{ s.customers_week }} new in the last 7 days</dd></div>
+    <div><dt class="text-soft">Value of delivered orders</dt><dd class="title-md">{{ s.earned | money }}</dd><dd class="text-sm text-soft">Without cancelled and returned orders</dd></div>
+  </dl>
+</div>

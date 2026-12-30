@@ -1,6 +1,7 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, of, switchMap, tap } from 'rxjs';
+import { Observable, catchError, forkJoin, of, switchMap, tap } from 'rxjs';
+import { ToastService } from './toast.service';
 import { ApiServiceService } from '../../authService/api-service.service';
 
 export interface Variant {
@@ -41,21 +42,28 @@ export interface Address {
 
 export interface Order {
   order_id: number;
-  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
+  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled' | 'return_requested' | 'returned';
   total: number;
   shipping_fee: number;
   created_at: string;
+  ship_method?: string;
+  courier?: string | null; tracking_no?: string | null; tracking_url?: string | null;
+  cancel_reason?: string | null; return_reason?: string | null; admin_note?: string | null;
+  can_cancel?: boolean; can_return?: boolean;  // decided by the backend
+  name?: string; phone?: string; address1?: string; address2?: string; city?: string; state?: string; pincode?: string; country?: string;
   items: { product_id: number; name: string; image: string; size: string | null; price: number; quantity: number }[];
 }
 
 export const STATUS_TEXT: Record<Order['status'], string> = {
   pending: 'Placed', paid: 'Paid', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled',
+  return_requested: 'Return requested', returned: 'Returned',
 };
 
 /** Signed-in user, cart, wishlist and orders, shared by every page. Everything is saved on the backend. */
 @Injectable({ providedIn: 'root' })
 export class ShopService {
   private api = inject(ApiServiceService);
+  private toast = inject(ToastService);
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly user = signal<any>(null);
@@ -82,6 +90,10 @@ export class ShopService {
       next: rows => { this.setCart(rows); this.cartLoading.set(false); },
       error: () => this.cartLoading.set(false),
     });
+    this.loadWishlist();
+  }
+
+  private loadWishlist() {
     this.api.getWishlist().subscribe({ next: list => this.wishlist.set(list), error: () => {} });
   }
 
@@ -90,10 +102,10 @@ export class ShopService {
     const guest = this.read<Product[]>('wishlist_guest', []);
     if (this.isBrowser) localStorage.removeItem('wishlist_guest');
     this.load();
-    guest.forEach(p => this.api.addToWishlist(p.product_id).subscribe({
-      next: () => { if (!this.isWished(p.product_id)) this.wishlist.update(list => [...list, p]); },
-      error: () => {},
-    }));
+    if (!guest.length) return;
+    // Save them first and only then read the list, otherwise an older answer could hide them
+    forkJoin(guest.map(p => this.api.addToWishlist(p.product_id).pipe(catchError(() => of(null)))))
+      .subscribe(() => this.loadWishlist());
   }
 
   signOut() {
@@ -141,6 +153,7 @@ export class ShopService {
     const wished = this.isWished(product.product_id);
     const { variants, images, ...saved } = product;
     // Show it at once, and go back if the server refuses
+    if (!wished) this.toast.show(`${product.name} saved`, 'ok', { label: 'View wishlist', path: '/wishlist' });
     this.wishlist.set(wished ? before.filter(p => p.product_id !== product.product_id) : [...before, saved]);
 
     if (!this.user()) {
@@ -148,7 +161,10 @@ export class ShopService {
       return;
     }
     const call = wished ? this.api.removeFromWishlist(product.product_id) : this.api.addToWishlist(product.product_id);
-    call.subscribe({ error: () => this.wishlist.set(before) });
+    call.subscribe({ error: () => {
+      this.wishlist.set(before);
+      this.toast.error('Could not change your wishlist. Please try again.');
+    } });
   }
 
   // ── Orders ───────────────────────────────────

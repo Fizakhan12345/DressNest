@@ -1,0 +1,46 @@
+<div class="grid lg:grid-cols-[360px_1fr] gap-10 lg:gap-16 py-8 items-start animate-panel">
+  <form class="p-6 bg-denim-tint space-y-4 lg:sticky lg:top-28" (ngSubmit)="save()">
+    <h2 class="title-md">{{ editing ? 'Edit ' + editing.name : 'Add a category' }}</h2>
+    <div>
+      <label class="label" for="cat-name">Name</label>
+      <input #nameBox id="cat-name" name="catName" maxlength="100" class="input" [(ngModel)]="name" placeholder="Gowns" />
+      <p *ngIf="editing && name.trim() !== editing.name" class="mt-1 text-sm text-soft">Its products move along to the new name.</p>
+    </div>
+    <div>
+      <label class="label" for="cat-text">Short text</label>
+      <textarea id="cat-text" name="catText" rows="2" maxlength="255" class="input" [(ngModel)]="description" placeholder="One line about what is inside"></textarea>
+    </div>
+    <div>
+      <p class="label">Photo</p>
+      <div class="flex items-center gap-4">
+        <img *ngIf="formPhoto" [src]="formPhoto" alt="" class="w-20 h-24 object-cover bg-white animate-photo" />
+        <div class="space-y-2">
+          <label class="link cursor-pointer">{{ formPhoto ? 'Change photo' : 'Choose a photo' }}
+            <input #f type="file" class="sr-only" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" (change)="choose(f)" />
+          </label>
+          <button *ngIf="formPhoto" type="button" class="link block" (click)="dropPhoto()">Remove photo</button>
+        </div>
+      </div>
+      <p *ngIf="!formPhoto" class="mt-1 text-sm text-soft">Without one, the shop uses a product photo.</p>
+    </div>
+    <p *ngIf="error" class="alert-error animate-panel" role="alert">{{ error }}</p>
+    <div class="flex gap-3">
+      <button type="submit" class="btn flex-1 px-4" [disabled]="saving">{{ saving ? 'Saving…' : editing ? 'Save changes' : 'Add category' }}</button>
+      <button *ngIf="editing" type="button" class="btn-line px-4" (click)="reset()">Stop editing</button>
+    </div>
+  </form>
+
+  <div>
+    <div *ngIf="loading" class="h-64 bg-denim-tint animate-pulse" role="status" aria-label="Loading categories"></div>
+    <article *ngFor="let c of categories" class="flex items-center gap-5 py-4 border-b border-line">
+      <img #img [src]="photo(c)" (error)="fallback(c, img)" alt="" class="w-16 h-20 object-cover bg-denim-tint shrink-0" />
+      <div class="flex-1 min-w-0">
+        <h3 class="title-md">{{ c.name }}</h3>
+        <p class="text-soft">{{ c.products }} {{ c.products === 1 ? 'product' : 'products' }}</p>
+      </div>
+      <button type="button" class="link" (click)="edit(c)" [attr.aria-label]="'Edit ' + c.name">Edit</button>
+      <button *ngIf="!c.products" type="button" class="link" (click)="remove(c)" [attr.aria-label]="'Delete ' + c.name">Delete</button>
+    </article>
+    <p *ngIf="!loading" class="mt-4 text-sm text-soft">A category can be deleted when it has no products.</p>
+  </div>
+</div>

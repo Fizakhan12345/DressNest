@@ -1,0 +1,45 @@
+<div class="wrap py-10 lg:py-14">
+  <h1 class="title-xl">Your wishlist</h1>
+  <p class="mt-2 text-lg text-soft" *ngIf="items.length">
+    {{ items.length }} {{ items.length === 1 ? 'piece' : 'pieces' }} you love, kept here until you are ready.
+  </p>
+
+  <p *ngIf="items.length && !shop.user()" class="alert-note mt-6">
+    This list is saved only in this browser. <a routerLink="/login" [queryParams]="{ returnUrl: '/wishlist' }" class="link">Login</a> to keep it on every device.
+  </p>
+
+  <!-- Nothing saved -->
+  <div *ngIf="!items.length" class="mt-8 py-16 lg:py-24 px-6 text-center bg-denim-tint">
+    <svg class="beat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.3-8.5 11.2-8.5 11.2z"/></svg>
+    <p class="title-lg mt-4">Nothing saved yet</p>
+    <p class="mt-2 text-soft">Tap the heart on any product and it will wait for you here.</p>
+    <a routerLink="/products" class="btn mt-7">Find something to love</a>
+  </div>
+
+  <!-- Saved products -->
+  <div *ngIf="items.length" class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6 mt-9">
+    <article *ngFor="let p of items; let i = index; trackBy: byId" class="card" [class.leaving]="leavingId === p.product_id"
+             [style.animation-delay]="(i % 8) * 60 + 'ms'">
+      <div class="relative overflow-hidden bg-denim-tint aspect-[3/4]">
+        <a [routerLink]="['/products', p.product_id]" class="photo" [class.faded]="isGone(p) || isSoldOut(p)">
+          <img [src]="api.imageUrl(p.image)" [alt]="p.name" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+          <img *ngIf="p.images?.[1] as second" class="second" [src]="api.imageUrl(second)" alt="" loading="lazy" onerror="this.remove()" />
+        </a>
+        <button type="button" class="heart" (click)="remove(p)" [attr.aria-label]="'Remove ' + p.name + ' from wishlist'">
+          <svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.6 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.3-8.5 11.2-8.5 11.2z"/></svg>
+        </button>
+      </div>
+
+      <a [routerLink]="['/products', p.product_id]" class="block mt-3 font-display font-semibold text-xl sm:text-2xl leading-tight hover:text-maroon transition-colors">{{ p.name }}</a>
+      <p class="mt-1">{{ p.price | money }}</p>
+
+      <p *ngIf="isGone(p)" class="mt-3 text-soft">No longer available</p>
+      <ng-container *ngIf="!isGone(p)">
+        <app-size-picker *ngIf="choosingId === p.product_id" class="block mt-3 animate-panel" [variants]="p.variants ?? []" (pick)="add(p, $event)" />
+        <button type="button" class="btn-line w-full mt-3 !px-3" (click)="add(p)" [disabled]="!ready || isSoldOut(p) || addingId === p.product_id">
+          {{ isSoldOut(p) ? 'Sold out' : addingId === p.product_id ? 'Adding…' : choosingId === p.product_id ? 'Close sizes' : 'Add to Cart' }}
+        </button>
+      </ng-container>
+    </article>
+  </div>
+</div>

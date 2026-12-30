@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RevealDirective } from '../../shared/reveal.directive';
-import { CATEGORIES } from '../../core/config/categories';
+import { SiteService } from '../../core/services/site.service';
 
 @Component({
   selector: 'app-collection',
@@ -12,5 +12,12 @@ import { CATEGORIES } from '../../core/config/categories';
   styleUrl: './collection.component.scss'
 })
 export class CollectionComponent {
-  collections = CATEGORIES.map(c => ({ ...c }));
+  collections = inject(SiteService).categories;
+
+  /** Some photos are two columns wide, so the four columns always end in a full row */
+  wide(index: number): boolean {
+    const n = this.collections().length;
+    const spare = (4 - (n % 4)) % 4;
+    return index === 0 ? spare > 0 : index === n - 1 ? spare > 1 : index === n - 2 && spare > 2;
+  }
 }

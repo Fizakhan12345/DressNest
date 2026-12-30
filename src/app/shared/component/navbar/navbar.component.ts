@@ -5,6 +5,7 @@ import { Inject, PLATFORM_ID } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ShopService } from '../../../core/services/shop.service';
+import { SiteService } from '../../../core/services/site.service';
 import { ToastService } from '../../../core/services/toast.service';
 
 
@@ -24,6 +25,7 @@ export class NavbarComponent {
   constructor(@Inject(PLATFORM_ID) private platformId: any,
     private route: Router) { }
   shop = inject(ShopService);
+  site = inject(SiteService);
   private toast = inject(ToastService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   menuOpen = false;

@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FAQS, Faq } from './faq.data';
+import { SiteService } from '../../../../core/services/site.service';
+import { Faq } from './faq.data';
 
 @Component({
   selector: 'app-faq',
@@ -12,10 +13,11 @@ import { FAQS, Faq } from './faq.data';
   styleUrl: './faq.component.scss'
 })
 export class FaqComponent {
-  faqs: Faq[] = FAQS.map(f => ({ ...f }));
+  private site = inject(SiteService);
+  faqs = computed<Faq[]>(() => this.site.faqs().map(f => ({ ...f, expanded: false })));
   search = '';
   category = '';
-  categories = [...new Set(FAQS.map(f => f.category))];
+  categories = computed(() => [...new Set(this.site.faqs().map(f => f.category))]);
 
   constructor(route: ActivatedRoute) {
     this.search = route.snapshot.queryParamMap.get('q') ?? '';
@@ -29,10 +31,10 @@ export class FaqComponent {
   }
 
   get anyVisible(): boolean {
-    return this.faqs.some(f => this.isVisible(f));
+    return this.faqs().some(f => this.isVisible(f));
   }
 
   togglePanel(index: number) {
-    this.faqs[index].expanded = !this.faqs[index].expanded;
+    this.faqs()[index].expanded = !this.faqs()[index].expanded;
   }
 }

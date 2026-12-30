@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { SiteService } from '../../../../core/services/site.service';
 import { errorText } from '../../../../core/error-text';
 import { ApiServiceService } from '../../../../authService/api-service.service';
 
@@ -14,6 +15,8 @@ import { ApiServiceService } from '../../../../authService/api-service.service';
 })
 export class ContactComponent {
   private apiService = inject(ApiServiceService);
+
+  store = inject(SiteService).store;
 
   form = { name: '', email: '', message: '' };
   sending = false;

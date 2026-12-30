@@ -58,6 +58,7 @@
 
   <!-- ─── Orders ─── -->
   <div *ngIf="tab === 'orders'" class="max-w-3xl pt-8 animate-panel">
+    <a *ngIf="ordersCount" routerLink="/orders" class="link">Open My orders for all details</a>
     <div *ngIf="!ordersCount" class="py-12 text-center bg-denim-tint">
       <p class="title-md">No orders yet</p>
       <a routerLink="/products" class="btn mt-5">Shop all products</a>

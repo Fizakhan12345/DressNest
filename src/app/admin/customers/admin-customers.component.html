@@ -1,0 +1,49 @@
+<div class="py-8 animate-panel">
+  <form class="flex flex-wrap items-center gap-3" (ngSubmit)="load(1)">
+    <input type="search" name="q" class="input flex-1 min-w-[200px] max-w-md" [(ngModel)]="search" placeholder="Name, email or phone" aria-label="Search customers" />
+    <button type="submit" class="btn">Search</button>
+    <p class="text-soft" role="status">{{ total }} {{ total === 1 ? 'customer' : 'customers' }}{{ searched ? ' found' : '' }}</p>
+  </form>
+
+  <div *ngIf="loading && !users.length" class="h-64 mt-6 bg-denim-tint animate-pulse" aria-label="Loading customers"></div>
+  <p *ngIf="!loading && !users.length" class="py-12 text-soft">{{ searched ? 'Nobody matches your search.' : 'Nobody has signed up yet.' }}</p>
+
+  <div class="mt-6 border-t border-line" [class.opacity-60]="loading">
+    <article *ngFor="let u of users" class="border-b border-line">
+      <div class="who">
+        <div class="min-w-0">
+          <h2 class="title-md">{{ name(u) }}</h2>
+          <a class="link break-all" [href]="'mailto:' + u.email">{{ u.email }}</a>
+          <p class="text-soft"><a *ngIf="u.phone" [href]="'tel:' + u.phone" class="hover:text-maroon">{{ u.phone }}</a>{{ u.phone && u.city ? ', ' : '' }}{{ u.city }}</p>
+          <p class="text-sm text-soft">Joined {{ u.created_at | date:'d MMMM y' }}</p>
+        </div>
+        <dl class="numbers">
+          <div *ngFor="let c of columns" [class.none]="!count(u, c.of)"><dt>{{ c.label }}</dt><dd>{{ count(u, c.of) }}</dd></div>
+        </dl>
+        <button type="button" class="btn-line px-4 py-2 whitespace-nowrap" *ngIf="u.orders" [attr.aria-expanded]="openId === u.user_id" (click)="toggle(u)">
+          {{ openId === u.user_id ? 'Hide orders' : u.orders === 1 ? 'See 1 order' : 'See ' + u.orders + ' orders' }}
+        </button>
+        <p *ngIf="!u.orders" class="text-soft">No orders yet</p>
+      </div>
+      <div *ngIf="openId === u.user_id" class="mb-6 p-5 bg-denim-tint animate-panel">
+        <p *ngIf="!orders[u.user_id]" class="text-soft">Loading…</p>
+        <ul class="divide-y divide-denim/20">
+          <li *ngFor="let o of orders[u.user_id]" class="flex flex-wrap items-center gap-x-5 gap-y-1 py-3">
+            <strong class="font-medium">DN{{ o.order_id }}</strong>
+            <span class="chip" [ngClass]="o.status">{{ statusText[o.status] }}</span>
+            <span class="text-soft">{{ o.created_at | date:'d MMM y' }}</span>
+            <span class="flex-1 min-w-[180px]"><ng-container *ngFor="let i of o.items; let last = last">{{ i.name }} × {{ i.quantity }}{{ last ? '' : ', ' }}</ng-container></span>
+            <span class="font-medium">{{ o.total | money }}</span>
+          </li>
+        </ul>
+        <p class="mt-3 pt-3 border-t border-denim/20">Delivered orders in total: <strong class="font-medium">{{ u.spent | money }}</strong></p>
+      </div>
+    </article>
+  </div>
+
+  <nav *ngIf="pages > 1" class="flex items-center gap-5 mt-6" aria-label="Pages">
+    <button type="button" class="btn-line px-4 py-2" [disabled]="page === 1 || loading" (click)="load(page - 1)">Newer</button>
+    <span>Page {{ page }} of {{ pages }}</span>
+    <button type="button" class="btn-line px-4 py-2" [disabled]="page === pages || loading" (click)="load(page + 1)">Older</button>
+  </nav>
+</div>

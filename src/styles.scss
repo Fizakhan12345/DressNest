@@ -11,11 +11,13 @@ body {
   color: #21171a;
   background: #fff;
   font-family: "Outfit Variable", Outfit, "Helvetica Neue", sans-serif;
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
 }
 
 @layer base {
   :focus-visible { outline: 2px solid #4f7297; outline-offset: 3px; }
+  button, input, select, textarea { font-variant-numeric: inherit; }
   button:disabled { cursor: not-allowed; }
 }
 
@@ -109,4 +111,14 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+/* Order status, used in the admin pages */
+@layer components {
+  .chip { @apply inline-block px-2.5 py-0.5 text-sm bg-maroon-tint text-maroon; }
+  .chip.shipped { background: #dbe5f0; color: #33506f; }
+  .chip.delivered { @apply bg-green-50 text-green-900; }
+  .chip.cancelled { @apply bg-gray-100 text-soft; }
+  .chip.return_requested { background: #fbf0dc; color: #744a0c; }
+  .chip.returned { background: #efeae4; color: #55452f; }
 }

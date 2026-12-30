@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SiteService } from '../../core/services/site.service';
 
 @Component({
   selector: 'app-aboutus',
@@ -9,5 +10,6 @@ import { RouterLink } from '@angular/router';
   styleUrl: './aboutus.component.scss'
 })
 export class AboutusComponent {
+  about = inject(SiteService).about;
 
 }

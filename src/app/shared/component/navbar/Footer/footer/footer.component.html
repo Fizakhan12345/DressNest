@@ -10,11 +10,8 @@
       </p>
 
       <div>
-        <p class="footer-subtitle">Opening Hours (GMT+13):</p>
-        <ul class="footer-list">
-          <li>Mon – Fri: 8:00 AM – 7:00 PM</li>
-          <li>Sat &amp; Sun: Closed</li>
-        </ul>
+        <p class="footer-subtitle">Opening Hours:</p>
+        <p class="footer-text whitespace-pre-line">{{ store().hours }}</p>
       </div>
     </div>
 
@@ -24,12 +21,12 @@
       <ul class="footer-list">
         <li>
           <span class="footer-label">Phone:</span>
-          <a href="tel:+916232886118" class="footer-link">+91 6232886118</a>
+          <a [href]="'tel:' + store().phone.replaceAll(' ', '')" class="footer-link">{{ store().phone }}</a>
         </li>
 
         <li>
           <span class="footer-label">Email:</span>
-          <a [href]="'mailto:' + gmail" class="footer-link">{{ gmail }}</a>
+          <a [href]="'mailto:' + store().email" class="footer-link">{{ store().email }}</a>
         </li>
 
         <li class="mt-2">

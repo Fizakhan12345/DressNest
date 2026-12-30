@@ -1,0 +1,66 @@
+<div class="flex gap-2 py-6 overflow-x-auto" role="group" aria-label="Show orders">
+  <button type="button" *ngFor="let f of filters" class="pill" [class.on]="status === f.value" [attr.aria-pressed]="status === f.value" (click)="statusChange.emit(f.value)">
+    {{ f.label }}<span *ngIf="count(f.value) !== null"> {{ count(f.value) }}</span>
+  </button>
+</div>
+
+<div *ngIf="loading && !orders.length" class="h-48 bg-denim-tint animate-pulse" role="status" aria-label="Loading orders"></div>
+<p *ngIf="!loading && !orders.length" class="py-12 text-soft">{{ status ? 'No orders here right now.' : 'No orders yet. New orders appear here.' }}</p>
+
+<datalist id="couriers"><option *ngFor="let c of couriers" [value]="c"></option></datalist>
+
+<article *ngFor="let o of orders" class="order" [class.opacity-60]="loading" [attr.aria-label]="'Order DN' + o.order_id">
+  <div>
+    <p><span class="chip" [ngClass]="o.status">{{ statusText[o.status] }}</span></p>
+    <h2 class="mt-2 title-md">DN{{ o.order_id }}</h2>
+    <p class="text-soft">{{ o.created_at | date:'d MMM y, h:mm a' }}</p>
+    <ul class="mt-3 space-y-1">
+      <li *ngFor="let i of o.items">{{ i.name }}{{ i.size ? ' (' + i.size + ')' : '' }} × {{ i.quantity }}</li>
+    </ul>
+    <p class="mt-3 font-medium">{{ o.total | money }} <span class="font-normal text-soft">{{ o.pay_method === 'cod' ? 'Cash on delivery' : '' }}{{ o.ship_method === 'xprs' ? ', express' : '' }}</span></p>
+  </div>
+
+  <address class="not-italic leading-relaxed">
+    {{ o.name || 'No address' }}<br />
+    <ng-container *ngIf="o.address1">
+      {{ o.address1 }}<br />
+      <ng-container *ngIf="o.address2">{{ o.address2 }}<br /></ng-container>
+      {{ o.city }}, {{ o.state }} {{ o.pincode }}<br />{{ o.country }}<br />
+    </ng-container>
+    <a *ngIf="o.phone" class="link" [href]="'tel:' + o.phone">{{ o.phone }}</a><br />
+    <a class="link break-all" [href]="'mailto:' + o.email">{{ o.email }}</a>
+  </address>
+
+  <div>
+    <p *ngIf="o.status === 'cancelled' && o.cancel_reason" class="alert-note"><strong>Cancelled by the customer</strong><br />{{ o.cancel_reason }}</p>
+    <p *ngIf="o.status !== 'cancelled' && o.return_reason" class="alert-note" [class.mb-4]="!final(o)"><strong>{{ o.status === 'delivered' ? 'Return declined. The reason was' : 'Reason for the return' }}</strong><br />{{ o.return_reason }}</p>
+
+    <!-- The customer wants to return it -->
+    <form *ngIf="o.status === 'return_requested'" (ngSubmit)="save(o, 'returned')" class="space-y-3">
+      <label class="label">Message to the customer (if you like)
+        <textarea rows="2" maxlength="500" name="note" class="input mt-1 text-ink" [(ngModel)]="o.draft.note"></textarea>
+      </label>
+      <button type="submit" class="btn w-full px-4" [disabled]="savingId === o.order_id">Items received, complete return</button>
+      <button type="button" class="btn-line w-full px-4" [disabled]="savingId === o.order_id" (click)="save(o, 'delivered')">Decline return</button>
+    </form>
+
+    <form *ngIf="!final(o) && o.status !== 'return_requested'" (ngSubmit)="save(o)" class="space-y-3">
+      <label class="label">Status
+        <select name="status" class="input mt-1 text-base text-ink" [(ngModel)]="o.draft.status">
+          <option *ngFor="let s of options(o)" [value]="s">{{ statusText[s] }}</option>
+        </select>
+      </label>
+      <div *ngIf="o.draft.status === 'shipped'" class="space-y-3 animate-panel">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="label">Courier<input name="courier" list="couriers" maxlength="100" class="input mt-1 text-ink" [(ngModel)]="o.draft.courier" /></label>
+          <label class="label">Tracking number<input name="tracking_no" maxlength="100" class="input mt-1 text-ink" [(ngModel)]="o.draft.tracking_no" /></label>
+        </div>
+        <label class="label">Tracking link<input name="tracking_url" type="url" maxlength="500" placeholder="https://" class="input mt-1 text-ink" [(ngModel)]="o.draft.tracking_url" /></label>
+      </div>
+      <label *ngIf="o.draft.status === 'shipped' || (o.draft.status !== o.status && (o.draft.status === 'delivered' || o.draft.status === 'cancelled'))" class="label animate-panel">Message to the customer (if you like)
+        <textarea rows="2" maxlength="500" name="note" class="input mt-1 text-ink" [(ngModel)]="o.draft.note"></textarea>
+      </label>
+      <button *ngIf="dirty(o)" type="submit" class="btn w-full px-4 animate-panel" [disabled]="savingId === o.order_id">{{ buttonText(o) }}</button>
+    </form>
+  </div>
+</article>
