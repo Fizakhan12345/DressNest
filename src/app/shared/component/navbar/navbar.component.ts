@@ -1,8 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener } from '@angular/core';
+import { Component, ElementRef, HostListener, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, PLATFORM_ID } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { ShopService } from '../../../core/services/shop.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 
 
@@ -10,6 +13,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
   selector: 'app-navbar',
   standalone: true,
   imports: [CommonModule,
+    FormsModule,
     RouterLink,
     RouterLinkActive
   ],
@@ -19,15 +23,20 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 export class NavbarComponent {
   constructor(@Inject(PLATFORM_ID) private platformId: any,
     private route: Router) { }
+  shop = inject(ShopService);
+  private toast = inject(ToastService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   menuOpen = false;
   isMobile = false;
-  cartCount = 0;
+  searchOpen = false;
+  get cartCount() { return this.shop.cartCount(); }
 
   @HostListener('window:resize')
   onResize() {
     this.isMobile = window.innerWidth <= 992;
     if (!this.isMobile) {
       this.menuOpen = false;
+      document.body.style.overflow = '';
     }
   }
   ngOnInit() {
@@ -63,5 +72,23 @@ export class NavbarComponent {
     this.route.navigate(['/cart'])
   }
   openSearch() {
+    this.searchOpen = !this.searchOpen;
+    if (this.searchOpen) {
+      setTimeout(() => this.host.nativeElement.querySelector<HTMLInputElement>('.search-bar input')?.focus());
+    }
+  }
+  search(text: string) {
+    this.searchOpen = false;
+    this.route.navigate(['/products'], { queryParams: { q: text.trim() || null } });
+  }
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.searchOpen = false;
+    if (this.menuOpen) this.toggleMenu();
+  }
+  signOut() {
+    this.shop.signOut();
+    this.toast.show('You are signed out');
+    this.route.navigate(['/home']);
   }
 }

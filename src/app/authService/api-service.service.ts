@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../core/config/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiServiceService {
 
-  private BASE_URL = 'http://localhost:5000/api/auth';  // your backend
+  private API_URL = environment.apiUrl;  // change it in core/config/environment.ts
+  private BASE_URL = `${this.API_URL}/auth`;  // your backend
 
   constructor(private http: HttpClient) {}
 
@@ -21,12 +23,12 @@ export class ApiServiceService {
 // api-service.service.ts
 
 downloadImage(filename: string): Observable<Blob> {
-  return this.http.get(`http://localhost:5000/api/products/download/${filename}`, {
+  return this.http.get(`${this.API_URL}/products/download/${filename}`, {
     responseType: 'blob'
   });
 }
 submitContact(data: { name: string; email: string; message: string }): Observable<any> {
-  return this.http.post('http://localhost:5000/api/contact', data);
+  return this.http.post(`${this.API_URL}/contact`, data);
 }
   createAccount(data: any): Observable<any> {
     return this.http.post(`${this.BASE_URL}/create-account`, data);
@@ -37,22 +39,29 @@ login(email: string, password: string): Observable<any> {
   });
 }
 addToCart(userId: number, variantId: number, qty: number): Observable<any> {
-  return this.http.post('http://localhost:5000/api/cart/add', {
+  return this.http.post(`${this.API_URL}/cart/add`, {
     user_id: userId,
     variant_id: variantId,
     qty: qty
   });
 }
 adminLogin(email: string, password: string) {
-  return this.http.post("http://localhost:5000/api/admin/login", { email, password });
+  return this.http.post(`${this.API_URL}/admin/login`, { email, password });
 }
 
 addProduct(formData: FormData) {
-  return this.http.post("http://localhost:5000/api/admin/products", formData, {
+  return this.http.post(`${this.API_URL}/admin/products`, formData, {
     headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` }
   });
 }
 getProducts(): Observable<any> {
-  return this.http.get('http://localhost:5000/api/products');
+  return this.http.get(`${this.API_URL}/products`);
+}
+
+/** Full address of a product image; a drawing stands in when there is none. */
+imageUrl(filename: string): string {
+  if (!filename) return '/assets/images/no-image.svg';
+  if (filename.startsWith('http')) return filename;
+  return `${this.API_URL}/products/image/${filename}`;
 }
 }

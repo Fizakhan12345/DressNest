@@ -1,3 +1,4 @@
+import { testProviders } from '../../../../testing/providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TrackOrderComponent } from './track-order.component';
@@ -8,7 +9,8 @@ describe('TrackOrderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TrackOrderComponent]
+      imports: [TrackOrderComponent],
+      providers: testProviders
     })
     .compileComponents();
     

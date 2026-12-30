@@ -1,123 +1,97 @@
-<section class="min-h-screen bg-gray-50 py-10 px-4">
-  <div class="max-w-4xl mx-auto grid gap-8 lg:grid-cols-3">
-
-    <!-- ─── Sidebar / Avatar & Stats ───────────────── -->
-    <aside class="lg:col-span-1 bg-white p-6 rounded-xl shadow-md space-y-6 text-center">
-      <!-- Avatar -->
-      <div class="relative w-32 h-32 mx-auto">
-        <img
-          [src]="user.avatarUrl"
-          alt="Avatar"
-          class="w-full h-full object-cover rounded-full border-4 border-[#e6dfd5]"
-        />
-      </div>
-      <h2 class="text-xl font-semibold">{{ user.name }}</h2>
-      <p class="text-sm text-gray-600">{{ user.email }}</p>
-
-      <!-- Stats -->
-      <div class="grid grid-cols-3 gap-4 pt-4">
-        <div>
-          <p class="text-lg font-bold">{{ ordersCount }}</p>
-          <p class="text-xs text-gray-500">Orders</p>
-        </div>
-        <div>
-          <p class="text-lg font-bold">{{ wishlistCount }}</p>
-          <p class="text-xs text-gray-500">Wishlist</p>
-        </div>
-        <div>
-          <p class="text-lg font-bold">{{ savedAddressCount }}</p>
-          <p class="text-xs text-gray-500">Addresses</p>
-        </div>
-      </div>
-    </aside>
-
-    <!-- ─── Profile Form ───────────────────────────── -->
-    <form
-      (ngSubmit)="saveProfile()"
-      class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md space-y-6"
-    >
-      <h3 class="text-2xl font-semibold border-b pb-2">My Profile</h3>
-
-      <!-- Name & Email -->
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Full Name</label>
-          <input
-            [(ngModel)]="user.name"
-            name="name"
-            required
-            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#e6dfd5]/50 outline-none"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Email</label>
-          <input
-            [(ngModel)]="user.email"
-            name="email"
-            type="email"
-            required
-            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#e6dfd5]/50 outline-none"
-          />
-        </div>
-      </div>
-
-      <!-- Phone -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700">Phone</label>
-        <input
-          [(ngModel)]="user.phone"
-          name="phone"
-          class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#e6dfd5]/50 outline-none"
-        />
-      </div>
-
-      <!-- Address -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700">Address</label>
-        <input
-          [(ngModel)]="user.address"
-          name="address"
-          class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#e6dfd5]/50 outline-none"
-        />
-      </div>
-
-      <!-- City / State / Country -->
-      <div class="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label class="block text-sm font-medium text-gray-700">City</label>
-          <input
-            [(ngModel)]="user.city"
-            name="city"
-            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#e6dfd5]/50 outline-none"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">State</label>
-          <input
-            [(ngModel)]="user.state"
-            name="state"
-            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#e6dfd5]/50 outline-none"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Country</label>
-          <input
-            [(ngModel)]="user.country"
-            name="country"
-            class="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[#e6dfd5]/50 outline-none"
-          />
-        </div>
-      </div>
-
-      <!-- Save Button -->
-      <div class="text-right">
-        <button
-          type="submit"
-          class="bg-[#e6dfd5] hover:bg-[#d4c5b2] text-gray-900 font-semibold px-6 py-2 rounded-md transition"
-        >
-          Save Changes
-        </button>
-      </div>
-    </form>
+<div class="wrap py-10 lg:py-14">
+  <!-- Name and tabs -->
+  <div class="flex items-center gap-5">
+    <span class="grid place-items-center w-16 h-16 rounded-full bg-maroon text-white font-display text-3xl" aria-hidden="true">{{ initial }}</span>
+    <div class="min-w-0">
+      <h1 class="title-lg truncate">{{ user.name || 'My profile' }}</h1>
+      <p class="text-soft truncate">{{ user.email }}</p>
+    </div>
+    <button type="button" class="link ml-auto shrink-0" (click)="signOut()">Sign out</button>
   </div>
-</section>
+
+  <div class="flex gap-6 sm:gap-10 mt-10 border-b border-line" role="tablist">
+    <button type="button" role="tab" class="tab" [class.on]="tab === 'details'" [attr.aria-selected]="tab === 'details'" (click)="tab = 'details'">Details</button>
+    <button type="button" role="tab" class="tab" [class.on]="tab === 'orders'" [attr.aria-selected]="tab === 'orders'" (click)="tab = 'orders'">Orders ({{ ordersCount }})</button>
+    <button type="button" role="tab" class="tab" [class.on]="tab === 'wishlist'" [attr.aria-selected]="tab === 'wishlist'" (click)="tab = 'wishlist'">Wishlist ({{ wishlistCount }})</button>
+  </div>
+
+  <!-- ─── Profile Form ─── -->
+  <form *ngIf="tab === 'details'" (ngSubmit)="saveProfile()" class="max-w-3xl pt-8 space-y-5 animate-panel">
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="label" for="name">Full name</label>
+          <input id="name" [(ngModel)]="user.name" name="name" autocomplete="name" class="input" />
+        </div>
+        <div>
+          <label class="label" for="email">Email</label>
+          <input id="email" [(ngModel)]="user.email" name="email" type="email" autocomplete="email" class="input" />
+        </div>
+      </div>
+        <div>
+          <label class="label" for="phone">Phone</label>
+          <input id="phone" [(ngModel)]="user.phone" name="phone" type="tel" autocomplete="tel" class="input" />
+        </div>
+        <div>
+          <label class="label" for="address">Address</label>
+          <input id="address" [(ngModel)]="user.address" name="address" autocomplete="street-address" class="input" />
+        </div>
+      <div class="grid gap-5 sm:grid-cols-3">
+        <div>
+          <label class="label" for="city">City</label>
+          <input id="city" [(ngModel)]="user.city" name="city" class="input" />
+        </div>
+        <div>
+          <label class="label" for="state">State</label>
+          <input id="state" [(ngModel)]="user.state" name="state" class="input" />
+        </div>
+        <div>
+          <label class="label" for="country">Country</label>
+          <input id="country" [(ngModel)]="user.country" name="country" class="input" />
+        </div>
+      </div>
+    <button type="submit" class="btn">Save changes</button>
+  </form>
+
+  <!-- ─── Orders ─── -->
+  <div *ngIf="tab === 'orders'" class="max-w-3xl pt-8 animate-panel">
+    <div *ngIf="!ordersCount" class="py-12 text-center bg-denim-tint">
+      <p class="title-md">No orders yet</p>
+      <a routerLink="/products" class="btn mt-5">Shop all products</a>
+    </div>
+    <article *ngFor="let o of shop.orders()" class="py-6 border-b border-line">
+      <div class="flex flex-wrap justify-between gap-2">
+        <h2 class="font-medium">Order {{ o.id }}</h2>
+        <span class="px-3 py-0.5 text-sm bg-maroon-tint text-maroon">{{ o.status }}</span>
+      </div>
+      <p class="text-sm text-soft">{{ o.placedAt | date:'d MMMM y' }}</p>
+      <div class="flex gap-3 mt-4">
+        <img *ngFor="let i of o.items" [src]="api.imageUrl(i.image)" [alt]="i.title" [title]="i.title"
+             class="w-16 h-20 object-cover bg-denim-tint" onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+      </div>
+      <div class="flex justify-between mt-4">
+        <span class="font-medium">₹{{ o.total | number:'1.0-2' }}</span>
+        <a routerLink="/help/track-order" [queryParams]="{ order: o.id }" class="link">Track order</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- ─── Wishlist ─── -->
+  <div *ngIf="tab === 'wishlist'" class="pt-8 animate-panel">
+    <div *ngIf="!wishlistCount" class="max-w-3xl py-12 text-center bg-denim-tint">
+      <p class="title-md">Nothing saved yet</p>
+      <p class="mt-1 text-soft">Tap the heart on a product to keep it here.</p>
+      <a routerLink="/products" class="btn mt-5">Find something to save</a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6">
+      <article *ngFor="let p of shop.wishlist()">
+        <a [routerLink]="['/products', p.product_id]" class="block aspect-[3/4] bg-denim-tint overflow-hidden">
+          <img [src]="api.imageUrl(p.image)" [alt]="p.name" class="w-full h-full object-cover"
+               onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+        </a>
+        <h2 class="mt-3 font-display font-semibold text-xl leading-tight">{{ p.name }}</h2>
+        <p class="mt-1">₹{{ p.price | number:'1.0-0' }}</p>
+        <button type="button" class="link text-sm mt-2" (click)="shop.toggleWish(p)">Remove</button>
+      </article>
+    </div>
+  </div>
+</div>

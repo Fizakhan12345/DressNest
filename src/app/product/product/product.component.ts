@@ -1,43 +1,87 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
+import { Product, ShopService } from '../../core/services/shop.service';
+import { ToastService } from '../../core/services/toast.service';
 
-export interface Product {
-  product_id: number;
-  name: string;
-  image: string;
-  price: number;
-  oldPrice?: number;
-  badge?: string;
-  description?: string;
-  category_name?: string;
-}
+export type { Product } from '../../core/services/shop.service';
 
 @Component({
   selector: 'app-product',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './product.component.html',
-  styleUrl: './product.component.scss'
+  styleUrl: './product.component.scss',
+  host: { '(document:keydown.escape)': 'quickView = null' }
 })
 export class ProductComponent implements OnInit {
   private apiService = inject(ApiServiceService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private toast = inject(ToastService);
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  shop = inject(ShopService);
 
   products: Product[] = [];
   loading: boolean = true;
   error: string = '';
   downloadingId: number | null = null;
 addingToCartId: number | null = null; 
+  quickView: Product | null = null;
+
+  // Filters
+  search = '';
+  category = '';
+  sort: 'featured' | 'low' | 'high' | 'new' = 'featured';
+
   ngOnInit(): void {
-    this.fetchProducts();
+    this.route.queryParamMap.subscribe(params => {
+      this.search = params.get('q') ?? '';
+      this.category = params.get('category') ?? '';
+    });
+    // Products are always loaded in the browser, so a pre-rendered page never shows old stock
+    if (this.isBrowser) this.fetchProducts();
+  }
+
+  get categories(): string[] {
+    const names = this.products.map(p => p.category_name).filter((c): c is string => !!c);
+    return [...new Set(names)].sort();
+  }
+
+  get visibleProducts(): Product[] {
+    const words = this.search.toLowerCase().split(/\s+/).filter(Boolean);
+    const list = this.products.filter(p => {
+      const text = `${p.name} ${p.description ?? ''} ${p.category_name ?? ''}`.toLowerCase();
+      return words.every(w => text.includes(w)) && (!this.category || this.sameCategory(p.category_name, this.category));
+    });
+    switch (this.sort) {
+      case 'low':  return list.sort((a, b) => a.price - b.price);
+      case 'high': return list.sort((a, b) => b.price - a.price);
+      case 'new':  return list.sort((a, b) => b.product_id - a.product_id);
+      default:     return list;
+    }
+  }
+
+  /** "Saree" and "sarees" count as the same category */
+  sameCategory(a = '', b = ''): boolean {
+    const clean = (c: string) => c.trim().toLowerCase().replace(/s$/, '');
+    return clean(a) === clean(b);
+  }
+
+  clearFilters(): void {
+    this.search = '';
+    this.category = '';
+    this.router.navigate(['/products']);
   }
 
   fetchProducts(): void {
     this.loading = true;
+    this.error = '';
     this.apiService.getProducts().subscribe({
       next: (data) => {
         this.products = data;
-        console.log(this.products);
         this.loading = false;
       },
       error: (err) => {
@@ -49,9 +93,7 @@ addingToCartId: number | null = null;
   }
 
 getImageUrl(filename: string): string {
-  if (!filename) return 'https://placehold.co/600x750?text=No+Image';
-  if (filename.startsWith('http')) return filename;
-  return `http://localhost:5000/api/products/image/${filename}`;  // ✅ yahi kaafi hai
+  return this.apiService.imageUrl(filename);
 }
 
   downloadImage(product: Product): void {
@@ -72,30 +114,29 @@ getImageUrl(filename: string): string {
     },
     error: (err) => {
       console.error('Download failed:', err);
+      this.toast.error('Could not save the image. Please try again.');
       this.downloadingId = null;
     }
   });
 }
  addToCart(product: Product): void {
-    const userStr = localStorage.getItem('user');
-
-    if (!userStr) {
-      alert('Please login first');
+    if (!this.shop.user()) {
+      this.toast.error('Please login first', { label: 'Sign in', path: '/login' });
       return;
     }
-
-    const user = JSON.parse(userStr);
 
     if (this.addingToCartId === product.product_id) return;
     this.addingToCartId = product.product_id;
 
-    this.apiService.addToCart(user.user_id, product.product_id, 1).subscribe({
+    this.shop.addToCart(product, 1).subscribe({
       next: () => {
-        console.log('✅ Added to cart');
+        this.toast.show(`${product.name} added to cart`, 'ok', { label: 'View cart', path: '/cart' });
+        this.quickView = null;
         this.addingToCartId = null;
       },
       error: (err) => {
         console.error('❌ Cart error:', err);
+        this.toast.error(err.error?.message || 'Could not add this to your cart. Please try again.');
         this.addingToCartId = null;
       }
     });

@@ -1,15 +1,10 @@
-<section class="notfound-container">
-  <div class="content">
-    <h1>404</h1>
-    <p class="message">Oops! The page you're looking for doesn't exist.</p>
-
-    <p class="redirect-text">
-      Redirecting to home in 
-      <span class="count">{{ countdown }}</span> seconds...
-    </p>
-
-    <button class="btn-home" routerLink="/home">
-      Go to Home Now
-    </button>
+<section class="wrap py-24 lg:py-32 text-center">
+  <h1 class="title-xl">This page doesn't exist</h1>
+  <p class="mt-4 text-lg text-soft">
+    Redirecting to home in <span class="text-maroon font-medium tabular-nums">{{ countdown }}</span> seconds.
+  </p>
+  <div class="mt-8 flex flex-wrap justify-center gap-3">
+    <button type="button" class="btn" routerLink="/home">Go to home now</button>
+    <a routerLink="/products" class="btn-line">See all products</a>
   </div>
 </section>

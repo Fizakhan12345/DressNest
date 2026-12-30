@@ -1,39 +1,38 @@
-<section class="min-h-screen flex justify-center items-center bg-cover bg-center px-4"
-  style="background-image: url('assets/images/bg-image.jpg')">
+<section class="grid lg:grid-cols-2 min-h-[calc(100vh-110px)]">
+  <!-- Photo side -->
+  <div class="hidden lg:block bg-cover bg-center" style="background-image: url('/assets/images/bg-image.jpg')"></div>
 
-  <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6 text-center space-y-6">
+  <div class="flex items-center justify-center px-5 py-14">
+    <div class="w-full max-w-md">
+      <h1 class="title-xl">Welcome back</h1>
+      <p class="mt-2 mb-8 text-soft">Login to your account</p>
 
-    <h1 class="text-2xl font-bold tracking-wide m-0 p-0">TRENDY OUTFITS</h1>
-    <p class="text-sm text-gray-500 font-medium m-0 p-0">DRESS NEST</p>
+      <!-- The button submits the form, so login() runs once per click -->
+      <form #f="ngForm" (ngSubmit)="login()" class="space-y-5">
+        <div>
+          <label class="label" for="email">Email</label>
+          <input id="email" type="email" [(ngModel)]="email" name="email" autocomplete="email" class="input" required email />
+        </div>
+        <div>
+          <label class="label" for="password">Password</label>
+          <div class="relative">
+            <input id="password" [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" name="password"
+                   autocomplete="current-password" class="input pr-16" required />
+            <button type="button" class="absolute inset-y-0 right-0 px-4 text-sm text-soft hover:text-maroon"
+                    (click)="showPassword = !showPassword">{{ showPassword ? 'Hide' : 'Show' }}</button>
+          </div>
+        </div>
 
-    <p class="text-gray-600">Login to your account</p>
+        <p class="alert-error animate-panel" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-    <form (ngSubmit)="login()" class="space-y-4">
+        <button type="submit" [disabled]="isLoading || f.invalid" class="btn w-full">
+          {{ isLoading ? 'Logging in...' : 'Login' }}
+        </button>
+      </form>
 
-      <input type="email" [(ngModel)]="email" name="email"
-        placeholder="Email"
-        class="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-        required />
-
-      <input type="password" [(ngModel)]="password" name="password"
-        placeholder="Password"
-        class="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-        required />
-
-      <button type="submit"
-        [disabled]="isLoading"
-        (click)="login()"
-        class="w-full bg-yellow-500 text-white font-semibold py-3 rounded-md hover:bg-yellow-600 transition">
-        {{ isLoading ? 'Logging in...' : 'Login' }}
-      </button>
-    </form>
-
-    <p class="text-red-500 text-sm" *ngIf="errorMessage">{{ errorMessage }}</p>
-
-    <div class="text-sm text-gray-500">
-      <p>
+      <p class="mt-8 text-soft">
         Don’t have an account?
-     <a routerLink="/account">Create Account</a>
+        <a routerLink="/account" class="link">Create Account</a>
       </p>
     </div>
   </div>

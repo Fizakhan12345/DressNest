@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, PLATFORM_ID, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-not-found',
@@ -9,20 +9,28 @@ import { CommonModule } from '@angular/common';
   templateUrl: './not-found.component.html',
   styleUrls: ['./not-found.component.scss']
 })
-export class NotFoundComponent {
+export class NotFoundComponent implements OnDestroy {
   countdown = 5;
+  private timer?: ReturnType<typeof setInterval>;
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor(private router: Router) {
     this.startRedirect();
   }
 
   startRedirect() {
-    const interval = setInterval(() => {
+    if (!this.isBrowser) return;
+    this.timer = setInterval(() => {
       this.countdown--;
       if (this.countdown === 0) {
-        clearInterval(interval);
+        clearInterval(this.timer);
         this.router.navigate(['/home']);
       }
     }, 1000);
+  }
+
+  /** Without this the redirect still fires after the visitor has moved to another page */
+  ngOnDestroy() {
+    clearInterval(this.timer);
   }
 }

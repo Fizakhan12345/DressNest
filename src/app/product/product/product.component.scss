@@ -1,28 +1,26 @@
 /* TrendyOutfits — Product Page */
 
 // ── Variables ──────────────────────────────────
-$black:       #111111;
-$near-black:  #1a1a1a;
+$black:       #21171a;
+$near-black:  #21171a;
 $charcoal:    #333333;
-$warm-gray:   #666666;
-$mid-gray:    #999999;
-$light-gray:  #e5e5e5;
-$off-white:   #f5f3f0;
-$cream:       #faf8f5;
-$beige:       #d4c5a9;
-$gold-accent: #b8a07e;
+$warm-gray:   #6b5d61;
+$mid-gray:    #75676b;
+$light-gray:  #dfe3e8;
+$off-white:   #e9eff5;
+$cream:       #e9eff5;
+$maroon:      #5c1a22;
+$gold-accent: #b98646;
 $sale-red:    #c0392b;
 
 // ── Shared mixins ──────────────────────────────
 @mixin outfit($size: 0.8rem, $weight: 400) {
-  font-family: 'Outfit', 'Helvetica Neue', sans-serif;
+  font-family: 'Outfit Variable', 'Outfit', 'Helvetica Neue', sans-serif;
   font-size: $size;
   font-weight: $weight;
 }
-@mixin uppercase-label($size: 0.75rem, $spacing: 0.12em) {
-  @include outfit($size, 500);
-  letter-spacing: $spacing;
-  text-transform: uppercase;
+@mixin uppercase-label($size: 0.75rem, $_spacing: 0) {
+  @include outfit($size + 0.12rem, 500);
 }
 @mixin clamp-lines($n) {
   display: -webkit-box;
@@ -43,7 +41,7 @@ $sale-red:    #c0392b;
 // ── Page Header ────────────────────────────────
 .page-header {
   text-align: center;
-  padding: 3.5rem 1.5rem 2.5rem;
+  padding: 2.5rem 1.5rem 2.2rem;
   background: $cream;
   border-bottom: 1px solid $light-gray;
 }
@@ -55,7 +53,6 @@ $sale-red:    #c0392b;
 .page-title {
   font-size: 2.8rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
   color: $black;
   margin: 0 0 0.5rem;
   line-height: 1.1;
@@ -71,7 +68,9 @@ $sale-red:    #c0392b;
 .toolbar {
   max-width: 1360px;
   margin: 0 auto;
-  padding: 1.6rem 2rem;
+  padding: 1.2rem 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -95,6 +94,23 @@ $sale-red:    #c0392b;
   &:hover, &:focus { border-color: $black; outline: none; }
 }
 
+.toolbar-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-left: auto; }
+.search-input {
+  @include outfit(0.9rem);
+  width: 170px; padding: 0.5rem 0.9rem;
+  border: 1px solid $light-gray;
+  &:focus { border-color: $maroon; outline: none; }
+}
+.chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.chip {
+  @include outfit(0.95rem);
+  padding: 0.45rem 1.1rem;
+  border: 1px solid $light-gray;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  &:hover { border-color: $maroon; }
+  &.on { background: $maroon; border-color: $maroon; color: #fff; }
+}
+
 // ── Product Grid ───────────────────────────────
 .product-grid {
   max-width: 1360px;
@@ -109,14 +125,13 @@ $sale-red:    #c0392b;
 .product-card {
   background: #fff;
   border: 1px solid transparent;
-  cursor: pointer;
   animation: cardReveal 0.5s ease both;
   transition: border-color 0.3s;
-  &:hover {
+  &:hover, &:focus-within {
     border-color: $light-gray;
     .card-overlay { opacity: 1; visibility: visible; }
     .card-image img { transform: scale(1.04); }
-    .add-to-cart-btn { background: $black; color: #fff; }
+    .add-to-cart-btn { background: $maroon; color: #fff; }
   }
 }
 @keyframes cardReveal {
@@ -135,11 +150,24 @@ $sale-red:    #c0392b;
     transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 }
+.image-link { display: block; width: 100%; height: 100%; }
+.wish-btn {
+  position: absolute; top: 10px; right: 10px; z-index: 4;
+  width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #fff; color: $maroon;
+  svg {
+    width: 21px; height: 21px;
+    fill: transparent; stroke: currentColor; stroke-width: 1.7;
+    transition: fill 0.2s, transform 0.3s cubic-bezier(.3, 1.8, .5, 1);
+  }
+  &.on svg { fill: currentColor; transform: scale(1.12); }
+}
 .category-tag {
   @include uppercase-label(0.65rem);
   position: absolute;
   top: 14px; left: 14px;
-  background: $black; color: #fff;
+  background: #fff; color: $maroon;
   padding: 0.35rem 0.8rem;
   z-index: 2;
 }
@@ -156,6 +184,8 @@ $sale-red:    #c0392b;
   opacity: 0; visibility: hidden;
   transition: all 0.35s;
   z-index: 3;
+  pointer-events: none;
+  .overlay-btn { pointer-events: auto; }
 }
 .overlay-btn {
   @include uppercase-label(0.75rem);
@@ -190,10 +220,10 @@ $sale-red:    #c0392b;
 
 .card-info { padding: 1.2rem 0.8rem 1.4rem; }
 .product-name {
-  font-size: 1.1rem; font-weight: 500;
+  font-size: 1.35rem; font-weight: 600;
   color: $near-black;
   margin: 0 0 0.3rem;
-  line-height: 1.35;
+  line-height: 1.2;
   @include clamp-lines(2);
 }
 .product-desc {
@@ -218,10 +248,11 @@ $sale-red:    #c0392b;
 .add-to-cart-btn {
   @include uppercase-label(0.75rem, 0.14em);
   width: 100%; padding: 0.75rem;
-  background: transparent; color: $black;
-  border: 1px solid $black; cursor: pointer;
+  background: transparent; color: $maroon;
+  border: 1px solid $maroon; cursor: pointer;
   transition: all 0.3s;
-  &:hover { background: $black; color: #fff; }
+  &:hover { background: $maroon; color: #fff; }
+  &:disabled { opacity: .6; }
 }
 
 // ── States ─────────────────────────────────────
@@ -255,11 +286,30 @@ $sale-red:    #c0392b;
 .state-text   { @include outfit(0.85rem); color: $warm-gray; margin: 0; }
 .retry-btn {
   @include uppercase-label(0.78rem, 0.1em);
-  margin-top: 0.5rem; padding: 0.6rem 1.8rem;
-  background: $black; color: #fff; border: none; cursor: pointer;
+  margin-top: 0.5rem; padding: 0.7rem 1.8rem;
+  background: $maroon; color: #fff; border: none; cursor: pointer;
   transition: background 0.2s;
   &:hover { background: $charcoal; }
 }
+
+// ── Quick View ─────────────────────────────────
+.qv-backdrop {
+  position: fixed; inset: 0; z-index: 2500;
+  display: grid; place-items: center;
+  padding: 1rem;
+  background: rgba(33, 13, 17, .6);
+}
+.qv {
+  @include outfit(1rem);
+  position: relative;
+  display: grid; grid-template-columns: 1fr 1fr;
+  width: min(860px, 100%); max-height: 90vh;
+  overflow: auto;
+  background: #fff;
+  > img { width: 100%; height: 100%; max-height: 90vh; object-fit: cover; }
+}
+.qv-body { padding: 3.2rem 2rem 2rem; }
+.qv-close { position: absolute; top: 0.6rem; right: 0.6rem; width: 44px; height: 44px; background: #fff; }
 
 // ── Responsive ─────────────────────────────────
 @media (max-width: 1024px) {
@@ -271,18 +321,20 @@ $sale-red:    #c0392b;
 @media (max-width: 768px) {
   .page-title  { font-size: 2rem; }
   .page-header { padding: 2.5rem 1rem 1.8rem; }
-  .toolbar     { padding: 1.2rem 1rem; flex-direction: column; gap: 0.8rem; align-items: flex-start; }
+  .toolbar     { padding: 1rem; }
+  .toolbar-actions { margin-left: 0; gap: 0.6rem; }
+  .qv { grid-template-columns: 1fr; > img { height: 42vh; } }
+  .qv-body { padding: 1.2rem 1.2rem 1.6rem; }
   .product-grid { grid-template-columns: repeat(2,1fr); gap: 0.8rem; padding: 1.5rem 0.8rem 3rem; }
   .card-info   { padding: 0.8rem 0.5rem 1rem; }
-  .product-name   { font-size: 0.95rem; }
+  .product-name   { font-size: 1.15rem; }
   .current-price  { font-size: 0.92rem; }
-  .add-to-cart-btn { padding: 0.6rem; font-size: 0.68rem; }
+  .add-to-cart-btn { padding: 0.7rem; }
   .card-overlay {
     opacity: 1; visibility: visible;
-    background: linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 60%);
   }
-  .quick-view-btn { display: none; }
-  .download-btn   { max-width: 160px; padding: 0.55rem 0.8rem; font-size: 0.65rem; }
+  .overlay-btn { display: none; }
+  .card-overlay { background: none; }
 }
 @media (max-width: 480px) {
   .page-title   { font-size: 1.6rem; }

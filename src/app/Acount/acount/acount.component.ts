@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-acount',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './acount.component.html',
   styleUrl: './acount.component.scss',
 })
@@ -19,6 +20,8 @@ export class AcountComponent {
   confirmPassword = '';
   isLoading = false;
   errorMessage = '';
+
+  private toast = inject(ToastService);
 
   constructor(private router: Router, private api: ApiServiceService) {}
 
@@ -39,7 +42,7 @@ export class AcountComponent {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error.message || 'Failed to send OTP';
+        this.errorMessage = err.error?.message || 'Failed to send OTP';
       },
     });
   }
@@ -55,7 +58,7 @@ export class AcountComponent {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error.message || 'Invalid OTP';
+        this.errorMessage = err.error?.message || 'Invalid OTP';
       },
     });
   }
@@ -68,6 +71,7 @@ export class AcountComponent {
     }
 
     this.isLoading = true;
+    this.errorMessage = '';
 
     const payload = {
       email: this.email,
@@ -79,12 +83,12 @@ export class AcountComponent {
     this.api.createAccount(payload).subscribe({
       next: (res) => {
         this.isLoading = false;
-        alert('Account created successfully');
-        this.router.navigate(['/home']);
+        this.toast.show('Account created successfully. Please log in.');
+        this.router.navigate(['/login']);
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error.message || 'Failed to create account';
+        this.errorMessage = err.error?.message || 'Failed to create account';
       },
     });
   }

@@ -15,16 +15,24 @@ export class AdminLoginComponent {
   email = '';
   password = '';
   error = '';
+  isLoading = false;
 
   constructor(private api: ApiServiceService, private router: Router) {}
 
   login() {
+    if (this.isLoading) return;
+    this.error = '';
+    this.isLoading = true;
     this.api.adminLogin(this.email, this.password).subscribe({
       next: (res: any) => {
+        this.isLoading = false;
         localStorage.setItem("adminToken", res.token);
         this.router.navigate(['/admin/add-product']);
       },
-      error: () => this.error = "Invalid credentials"
+      error: (err) => {
+        this.isLoading = false;
+        this.error = err.status === 0 ? 'Cannot reach the server. Check that the backend is running.' : 'Invalid credentials';
+      }
     });
   }
 }

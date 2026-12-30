@@ -2,9 +2,9 @@
    MAIN FOOTER CONTAINER
 ------------------------------ */
 .footer-container {
-  background: #1f1f1f;
+  background: #2b1015;
   color: #d1d1d1;
-  font-family: 'Inter', sans-serif;
+  font-family: inherit;
   padding: 4rem 1.5rem 2rem;
   font-size: 0.95rem;
 }
@@ -29,9 +29,10 @@
 
 .footer-title {
   color: #fff;
-  font-size: 1.15rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  
   margin-bottom: 1rem;
 }
 
@@ -55,13 +56,13 @@
   cursor: pointer;
 
   &:hover {
-    color: #e3c3a3;
+    color: #e2b97f;
   }
 }
 
 /* Highlighted special links */
 .footer-link-highlight {
-  color: #e3c3a3;
+  color: #e2b97f;
   text-decoration: underline;
 
   &:hover {
@@ -92,7 +93,7 @@
    SECURITY LABEL
 ------------------------------ */
 .footer-secure {
-  color: #4ade80;
+  color: #e2b97f;
   margin-top: 1rem;
   font-weight: 500;
 }
@@ -103,11 +104,11 @@
 .footer-bottom {
   margin-top: 3rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #373737;
+  border-top: 1px solid #4d2a30;
   text-align: center;
   font-size: 0.8rem;
-  color: #9f9f9f;
-  letter-spacing: 0.04em;
+  color: #c9b8bb;
+  
 }
 
 .footer-brand {
@@ -124,28 +125,11 @@
   }
 
   .footer-title {
-    font-size: 1rem;
+    font-size: 1.35rem;
   }
 
   .footer-bottom {
     font-size: 0.75rem;
   }
 }
-.menu.desktop a {
-  position: relative;
-  padding-bottom: 4px;
-  text-decoration: none;
-  font-weight: 600;
-  color: #000;
-}
-
-/* Active underline */
-.menu.desktop a.active::after {
-  content: "";
-  position: absolute;
-  left: 0; 
-  right: 0; 
-  bottom: 0;
-  height: 2px;
-  background: #000;  // underline color
-}
+.footer-admin { margin-left: 1rem; }

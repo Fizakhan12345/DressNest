@@ -1,0 +1,90 @@
+<div class="wrap py-8 lg:py-12">
+  <p class="mb-6 text-sm text-soft">
+    <a routerLink="/" class="hover:text-maroon">Home</a> &nbsp;/&nbsp;
+    <a routerLink="/products" class="hover:text-maroon">All Products</a>
+    <ng-container *ngIf="product"> &nbsp;/&nbsp; {{ product.name }}</ng-container>
+  </p>
+
+  <div *ngIf="loading" class="grid md:grid-cols-2 gap-8 lg:gap-16" aria-label="Loading product">
+    <div class="aspect-[4/5] bg-denim-tint animate-pulse"></div>
+    <div class="space-y-4 pt-6">
+      <div class="h-10 w-3/4 bg-denim-tint animate-pulse"></div>
+      <div class="h-6 w-1/4 bg-denim-tint animate-pulse"></div>
+      <div class="h-24 bg-denim-tint animate-pulse"></div>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="py-20 text-center">
+    <p class="title-md">{{ error }}</p>
+    <button type="button" class="btn mt-5" (click)="load()">Try again</button>
+  </div>
+
+  <div *ngIf="!loading && !error && !product" class="py-20 text-center">
+    <p class="title-md">This product is no longer available</p>
+    <a routerLink="/products" class="btn mt-5">See all products</a>
+  </div>
+
+  <ng-container *ngIf="product as p">
+    <div class="grid md:grid-cols-2 gap-8 lg:gap-16 items-start">
+      <div class="bg-denim-tint aspect-[4/5] overflow-hidden">
+        <img [src]="api.imageUrl(p.image)" [alt]="p.name" class="w-full h-full object-cover"
+             onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+      </div>
+
+      <div class="md:sticky md:top-28">
+        <h1 class="title-xl">{{ p.name }}</h1>
+        <p class="mt-4 text-2xl">
+          ₹{{ p.price | number:'1.0-0' }}
+          <span *ngIf="p.oldPrice" class="ml-2 text-lg text-soft line-through">₹{{ p.oldPrice | number:'1.0-0' }}</span>
+        </p>
+        <p class="mt-1 text-sm text-soft">Price includes GST</p>
+        <p *ngIf="p.description" class="mt-6 leading-relaxed max-w-prose whitespace-pre-line">{{ p.description }}</p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <div class="stepper" role="group" aria-label="Quantity">
+            <button type="button" (click)="qty = qty - 1" [disabled]="qty === 1" aria-label="One less">−</button>
+            <span>{{ qty }}</span>
+            <button type="button" (click)="qty = qty + 1" aria-label="One more">+</button>
+          </div>
+          <button type="button" class="btn flex-1 min-w-[180px]" (click)="addToCart(p)" [disabled]="adding">
+            {{ adding ? 'Adding…' : 'Add to Cart' }}
+          </button>
+          <button type="button" class="btn-line w-full sm:w-auto" (click)="shop.toggleWish(p)"
+                  [attr.aria-pressed]="shop.isWished(p.product_id)">
+            {{ shop.isWished(p.product_id) ? 'Saved to wishlist' : 'Save to wishlist' }}
+          </button>
+        </div>
+
+        <dl class="mt-10 border-t border-line text-sm">
+          <div *ngIf="p.category_name" class="flex gap-4 py-3 border-b border-line">
+            <dt class="w-28 text-soft">Category</dt>
+            <dd><a routerLink="/products" [queryParams]="{ category: p.category_name }" class="link">{{ p.category_name }}</a></dd>
+          </div>
+          <div class="flex gap-4 py-3 border-b border-line">
+            <dt class="w-28 text-soft">Delivery</dt>
+            <dd>2–4 business days in metro cities, 4–7 elsewhere. <a routerLink="/shipping" class="link">Shipping policy</a></dd>
+          </div>
+          <div class="flex gap-4 py-3 border-b border-line">
+            <dt class="w-28 text-soft">Returns</dt>
+            <dd>See our <a routerLink="/returns" class="link">exchange and returns policy</a></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <section *ngIf="related.length" class="mt-20">
+      <h2 class="title-lg mb-8">You may also like</h2>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6">
+        <a *ngFor="let r of related" [routerLink]="['/products', r.product_id]" class="group block">
+          <span class="block overflow-hidden bg-denim-tint aspect-[3/4]">
+            <img [src]="api.imageUrl(r.image)" [alt]="r.name" loading="lazy"
+                 onerror="this.onerror=null;this.src='/assets/images/no-image.svg'"
+                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          </span>
+          <span class="block mt-3 font-display font-semibold text-xl leading-tight">{{ r.name }}</span>
+          <span class="block mt-1">₹{{ r.price | number:'1.0-0' }}</span>
+        </a>
+      </div>
+    </section>
+  </ng-container>
+</div>

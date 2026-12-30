@@ -2,9 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 /* You can add global styles to this file, and also import other style files */
-html, body {
-  overflow-x: hidden;
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: #21171a;
+  background: #fff;
+  font-family: "Outfit Variable", Outfit, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+
+@layer base {
+  :focus-visible { outline: 2px solid #4f7297; outline-offset: 3px; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .wrap        { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .title-xl    { @apply font-display font-medium text-4xl sm:text-5xl leading-[1.05] text-balance; }
+  .title-lg    { @apply font-display font-medium text-3xl sm:text-4xl leading-tight; }
+  .title-md    { @apply font-display font-semibold text-2xl leading-snug; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3 font-medium text-white bg-maroon
+           transition-colors duration-200 hover:bg-maroon-dark active:translate-y-px
+           disabled:opacity-60 disabled:hover:bg-maroon;
+  }
+  .btn-line {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3 font-medium text-maroon border border-maroon
+           transition-colors duration-200 hover:bg-maroon hover:text-white active:translate-y-px
+           disabled:opacity-60;
+  }
+  .link { @apply text-maroon underline underline-offset-4 decoration-maroon/30 hover:decoration-maroon; }
+
+  .label { @apply block mb-1.5 text-sm text-soft; }
+  .input {
+    @apply w-full px-4 py-3 bg-white border border-line text-ink placeholder:text-soft/60
+           transition-colors duration-200 hover:border-denim/60 focus:border-maroon focus:outline-none;
+    box-shadow: none;
+  }
+  .input:focus { box-shadow: 0 0 0 3px rgba(92, 26, 34, .12); }
+  .input.ng-invalid.ng-touched { @apply border-red-600; }
+  .field-error { @apply mt-1 text-sm text-red-700; }
+
+  .alert-error   { @apply px-4 py-3 text-sm text-red-800 bg-red-50 border-l-4 border-red-700; }
+  .alert-success { @apply px-4 py-3 text-sm text-green-900 bg-green-50 border-l-4 border-green-700; }
+  .alert-note    { @apply px-4 py-3 text-sm text-ink bg-denim-tint border-l-4 border-denim; }
+
+  .stepper        { @apply inline-flex items-center border border-line; }
+  .stepper button { @apply h-10 w-10 text-lg leading-none hover:bg-denim-tint transition-colors disabled:opacity-40; }
+  .stepper span   { @apply w-9 text-center tabular-nums; }
+}
+
 @layer utilities {
   @keyframes shopPulse {
     0%, 85%   { opacity: 0; }
@@ -14,7 +65,25 @@ html, body {
   .animate-shopPulse {
     animation: shopPulse 4s ease-in-out infinite;
   }
+
+  @keyframes panelIn { from { opacity: 0; transform: translateY(10px); } }
+  .animate-panel { animation: panelIn .35s cubic-bezier(.2, .7, .2, 1); }
+
+  @keyframes bump { 40% { transform: scale(1.45); } }
+  .animate-bump { animation: bump .4s ease; }
 }
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+/* Page to page cross-fade */
+::view-transition-old(root) { animation-duration: .16s; }
+::view-transition-new(root) { animation-duration: .26s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after,
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

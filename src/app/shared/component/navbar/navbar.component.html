@@ -1,6 +1,6 @@
 <!-- ── Guarantee strip ─────────────────────────── -->
 <header class="top-strip">
-  30-DAY MONEY-BACK GUARANTEE
+  30-day money-back guarantee
 </header>
 
 <!-- ── Navbar ───────────────────────────────────── -->
@@ -8,8 +8,10 @@
 
   <!-- Mobile Burger -->
   <button
+    type="button"
     class="burger"
     aria-label="Toggle menu"
+    [attr.aria-expanded]="menuOpen"
     (click)="toggleMenu()"
     [class.open]="menuOpen"
     *ngIf="isMobile"
@@ -18,7 +20,7 @@
   </button>
 
   <!-- Backdrop -->
-  <div 
+  <div
     class="drawer-backdrop"
     *ngIf="menuOpen && isMobile"
     (click)="toggleMenu()"
@@ -29,31 +31,65 @@
     <ul>
       <li><a routerLink="/" (click)="toggleMenu()" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a></li>
       <li><a routerLink="/products" (click)="toggleMenu()" routerLinkActive="active">All Products</a></li>
+      <li><a routerLink="/collections" (click)="toggleMenu()" routerLinkActive="active">Collections</a></li>
       <li><a routerLink="/help" (click)="toggleMenu()" routerLinkActive="active">Help Center</a></li>
-      <li><a routerLink="/account" routerLinkActive="active">Sign-up</a></li>
-    <li><a routerLink="/login" routerLinkActive="active">Sign-in</a></li>
-      <li><a routerLink="/cart" (click)="toggleMenu()" routerLinkActive="active">Cart</a></li>
+      <ng-container *ngIf="!shop.user()">
+        <li><a routerLink="/account" (click)="toggleMenu()" routerLinkActive="active">Sign-up</a></li>
+        <li><a routerLink="/login" (click)="toggleMenu()" routerLinkActive="active">Sign-in</a></li>
+      </ng-container>
+      <ng-container *ngIf="shop.user()">
+        <li><a routerLink="/profile" (click)="toggleMenu()" routerLinkActive="active">My profile</a></li>
+        <li><button type="button" (click)="toggleMenu(); signOut()">Sign out</button></li>
+      </ng-container>
+      <li><a routerLink="/cart" (click)="toggleMenu()" routerLinkActive="active">Cart ({{ cartCount }})</a></li>
     </ul>
   </aside>
 
   <!-- Desktop Menu -->
-<ul class="menu desktop">
-  <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a></li>
-  <li><a routerLink="/products" routerLinkActive="active">All Products</a></li>
-  <li><a routerLink="/help" routerLinkActive="active">Help Center</a></li>
-  <li><a routerLink="/account" routerLinkActive="active">Sign-up</a></li>
-    <li><a routerLink="/login" routerLinkActive="active">Sign-in</a></li>
-  <li><a routerLink="/cart" routerLinkActive="active">Cart</a></li>
-  <a routerLink="/admin/login" >admin</a>
-</ul>
-
+  <ul class="menu desktop">
+    <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a></li>
+    <li><a routerLink="/products" routerLinkActive="active">All Products</a></li>
+    <li><a routerLink="/collections" routerLinkActive="active">Collections</a></li>
+    <li><a routerLink="/help" routerLinkActive="active">Help Center</a></li>
+  </ul>
 
   <!-- Centered Logo -->
-  <h1 class="brand">
+  <div class="brand">
     <a routerLink="/">
       <span class="brand-line1">TrendyOutfits</span>
       <span class="brand-line2">Dress Nest</span>
     </a>
-  </h1>
+  </div>
 
+  <!-- Search, account, cart -->
+  <div class="actions">
+    <button type="button" class="icon-btn" (click)="openSearch()" [attr.aria-expanded]="searchOpen" aria-label="Search products">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    </button>
+
+    <div class="menu desktop account-links">
+      <ng-container *ngIf="!shop.user()">
+        <a routerLink="/account" routerLinkActive="active">Sign-up</a>
+        <a routerLink="/login" routerLinkActive="active">Sign-in</a>
+      </ng-container>
+      <ng-container *ngIf="shop.user()">
+        <a routerLink="/profile" routerLinkActive="active">My profile</a>
+        <button type="button" (click)="signOut()">Sign out</button>
+      </ng-container>
+    </div>
+
+    <a routerLink="/cart" class="icon-btn" [attr.aria-label]="'Cart, ' + cartCount + ' items'">
+      <svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+      <!-- keyed on the number, so it re-animates whenever the count changes -->
+      <ng-container *ngFor="let n of [cartCount]">
+        <span *ngIf="n" class="badge animate-bump">{{ n }}</span>
+      </ng-container>
+    </a>
+  </div>
+
+  <!-- Search bar -->
+  <form *ngIf="searchOpen" class="search-bar animate-panel" role="search" (ngSubmit)="search(box.value)">
+    <input #box type="search" name="q" class="input" placeholder="Search by name, style or category" aria-label="Search products" />
+    <button type="submit" class="btn">Search</button>
+  </form>
 </nav>

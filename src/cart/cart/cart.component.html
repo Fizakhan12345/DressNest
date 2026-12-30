@@ -1,123 +1,61 @@
-<section class="min-h-screen bg-gray-50 py-8 px-4">
-  <div class="max-w-6xl mx-auto">
-    <h1 class="text-2xl md:text-3xl font-semibold mb-6 md:mb-8">SHOPPING CART</h1>
+<div class="wrap py-10 lg:py-14">
+  <h1 class="title-xl mb-8">Shopping cart</h1>
 
-    <!-- ░░ SMALL‑SCREEN CARD LAYOUT ░░ -->
-    <div class="md:hidden space-y-5">
-      <div *ngFor="let item of cart" class="bg-white rounded-lg shadow p-4 flex gap-4">
-        <img [src]="item.image" alt="" class="w-24 h-24 object-cover rounded" />
-
-        <div class="flex-1 space-y-2">
-          <div>
-            <p class="font-medium">{{ item.title }}</p>
-            <p class="text-xs text-gray-500" *ngIf="item.size">Size: {{ item.size }}</p>
-          </div>
-
-          <!-- Qty -->
-          <div class="inline-flex items-center border rounded">
-            <button class="px-2 py-1" (click)="changeQty(item,-1)">−</button>
-            <span class="px-3">{{ item.qty }}</span>
-            <button class="px-2 py-1" (click)="changeQty(item,1)">+</button>
-          </div>
-
-          <!-- Price -->
-          <p class="text-sm font-semibold">₹{{ (item.price * item.qty) | number }}</p>
-        </div>
-
-        <button (click)="removeItem(item.id)" class="text-red-500 self-start">✕</button>
-      </div>
-
-      <p *ngIf="cart.length === 0" class="text-center text-gray-500 py-10">Your cart is empty.</p>
-    </div>
-
-    <!-- ░░ DESKTOP TABLE ░░ -->
-    <div class="hidden md:block overflow-x-auto bg-white shadow rounded-lg">
-      <table class="min-w-full divide-y divide-gray-200 text-sm">
-        <thead class="bg-gray-100 text-gray-700 uppercase tracking-wider">
-          <tr>
-            <th class="px-6 py-3 text-left">Product</th>
-            <th class="px-6 py-3 text-center">Qty</th>
-            <th class="px-6 py-3 text-right">Price</th>
-            <th class="px-6 py-3 text-right">Subtotal</th>
-            <th class="px-6 py-3"></th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-200">
-          <tr *ngFor="let item of cart">
-            <td class="px-6 py-4 flex items-center gap-4">
-              <img [src]="item.image" alt="" class="w-16 h-16 rounded object-cover" />
-              <div>
-                <p class="font-medium">{{ item.title }}</p>
-                <p class="text-xs text-gray-500" *ngIf="item.size">Size: {{ item.size }}</p>
-              </div>
-            </td>
-            <td class="px-6 py-4 text-center whitespace-nowrap">
-              <div class="inline-flex items-center border rounded">
-                <button class="px-2 py-1" (click)="changeQty(item,-1)">−</button>
-                <span class="px-3">{{ item.qty }}</span>
-                <button class="px-2 py-1" (click)="changeQty(item,1)">+</button>
-              </div>
-            </td>
-            <td class="px-6 py-4 text-right">₹{{ item.price | number }}</td>
-            <td class="px-6 py-4 text-right font-medium">₹{{ (item.price*item.qty) | number }}</td>
-            <td class="px-6 py-4 text-right">
-              <button (click)="removeItem(item.id)" class="text-red-500 hover:underline">Remove</button>
-            </td>
-          </tr>
-          <tr *ngIf="cart.length===0">
-            <td colspan="5" class="text-center py-10 text-gray-500">
-              Your cart is empty.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- SUMMARY / ACTIONS (same for all screens) -->
-    <div class="mt-8 flex flex-col lg:flex-row justify-between gap-6">
-<!-- Coupon -->
-<div class="bg-white p-6 rounded-lg shadow w-full lg:max-w-md space-y-4">
-  <h2 class="text-lg font-semibold">Apply Coupon</h2>
-
-  <!-- Responsive form layout -->
-  <form class="flex flex-col sm:flex-row gap-3">
-    <input
-      type="text"
-      placeholder="Coupon code"
-      class="flex-1 border p-3 rounded-md"
-    />
-    <button
-      type="submit"
-      class="w-full sm:w-auto bg-black text-white px-6 py-3 rounded-md hover:bg-gray-800"
-    >
-      Apply
-    </button>
-  </form>
-</div>
-
-
-      <!-- Totals -->
-      <div class="bg-white p-6 rounded-lg shadow w-full lg:max-w-md space-y-4">
-        <h2 class="text-lg font-semibold">Cart Totals</h2>
-        <div class="flex justify-between text-sm">
-          <span>Subtotal</span>
-          <span>₹{{ total | number }}</span>
-        </div>
-        <div class="flex justify-between text-sm font-medium border-t pt-2">
-          <span>Total</span>
-          <span>₹{{ total | number }}</span>
-        </div>
-        <button
-          class="w-full bg-green-600 text-white py-3 mt-4 rounded-md font-semibold hover:bg-green-700 transition"
-          [disabled]="cart.length === 0"
-          routerLink="/check-out"
-        >
-          Proceed to Checkout
-        </button>
-        <a routerLink="/products" class="block text-center text-sm text-gray-600 hover:underline mt-2">
-          ← Continue Shopping
-        </a>
-      </div>
-    </div>
+  <!-- Empty -->
+  <div *ngIf="cart.length === 0" class="py-16 px-6 text-center bg-denim-tint">
+    <p class="title-md">Your cart is empty</p>
+    <p class="mt-2 text-soft">Pieces you add will wait for you here.</p>
+    <a routerLink="/products" class="btn mt-6">Shop all products</a>
   </div>
-</section>
+
+  <div *ngIf="cart.length > 0" class="grid lg:grid-cols-[1fr_360px] gap-10 lg:gap-16 items-start">
+    <!-- Items -->
+    <ul class="border-t border-line">
+      <li *ngFor="let item of cart; trackBy: trackById" class="flex gap-4 sm:gap-6 py-6 border-b border-line">
+        <a [routerLink]="['/products', item.id]" class="shrink-0">
+          <img [src]="api.imageUrl(item.image)" [alt]="item.title" class="w-24 h-32 object-cover bg-denim-tint"
+               onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+        </a>
+
+        <div class="flex-1 min-w-0 flex flex-col">
+          <div class="flex justify-between gap-4">
+            <div>
+              <a [routerLink]="['/products', item.id]" class="title-md hover:text-maroon">{{ item.title }}</a>
+              <p class="text-sm text-soft" *ngIf="item.size">Size: {{ item.size }}</p>
+              <p class="mt-1 text-sm text-soft">₹{{ item.price | number:'1.0-2' }} each</p>
+            </div>
+            <p class="font-medium whitespace-nowrap">₹{{ (item.price * item.qty) | number:'1.0-2' }}</p>
+          </div>
+
+          <div class="mt-auto pt-4 flex items-center justify-between">
+            <div class="stepper" role="group" [attr.aria-label]="'Quantity of ' + item.title">
+              <button type="button" (click)="changeQty(item,-1)" [disabled]="item.qty === 1" aria-label="One less">−</button>
+              <span>{{ item.qty }}</span>
+              <button type="button" (click)="changeQty(item,1)" aria-label="One more">+</button>
+            </div>
+            <button type="button" (click)="removeItem(item.id)" class="link text-sm" [attr.aria-label]="'Remove ' + item.title">Remove</button>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Totals -->
+    <aside class="lg:sticky lg:top-28 p-6 bg-denim-tint">
+      <h2 class="title-md mb-4">Cart totals</h2>
+      <div class="flex justify-between py-2">
+        <span>Subtotal</span>
+        <span>₹{{ total | number:'1.0-2' }}</span>
+      </div>
+      <div class="flex justify-between py-2 text-soft">
+        <span>Shipping</span>
+        <span>Chosen at checkout</span>
+      </div>
+      <div class="flex justify-between mt-2 pt-4 border-t border-denim/20 text-lg font-medium">
+        <span>Total</span>
+        <span>₹{{ total | number:'1.0-2' }}</span>
+      </div>
+      <a routerLink="/check-out" class="btn w-full mt-6">Proceed to Checkout</a>
+      <a routerLink="/products" class="link block text-center text-sm mt-4">Continue shopping</a>
+    </aside>
+  </div>
+</div>

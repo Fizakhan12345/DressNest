@@ -2,7 +2,7 @@
 .loader {
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, .8);
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -12,4 +12,32 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+.track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 1.5rem;
+  font-size: .9rem;
+  color: #6b5d61;
+
+  li {
+    position: relative;
+    padding-top: 1.4rem;
+    border-top: 2px solid #dfe3e8;
+    &::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #dfe3e8;
+    }
+  }
+  .done { color: #21171a; }
+  .done::before { background: #5c1a22; border-color: #5c1a22; }
+  .done:has(+ .done) { border-color: #5c1a22; }
 }

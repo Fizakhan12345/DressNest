@@ -15,13 +15,27 @@ import { LoginComponent } from './login-component/login.component';
 import { NotFoundComponent } from './not-page-found/not-found.component';
 import { AdminLoginComponent } from './admin/admin-login.component';
 import { AddProductComponent } from './admin/product-components/add-product.component';
+import { ProductDetailComponent } from './product/product-detail/product-detail.component';
+import { PolicyComponent } from './policy/policy.component';
+import { adminGuard, authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
 
   { path: '', component: HomeComponent },
     { path: 'home', component: HomeComponent },
   { path: 'products', component: ProductComponent },
+  { path: 'products/:id', component: ProductDetailComponent },
   { path: 'collections', component: CollectionComponent },
+  { path: 'collections/:slug', redirectTo: 'collections' },
+  { path: 'about', component: AboutusComponent },
+  { path: 'returns', component: PolicyComponent, data: { policy: 'returns' } },
+  { path: 'shipping', component: PolicyComponent, data: { policy: 'shipping' } },
+  { path: 'privacy', component: PolicyComponent, data: { policy: 'privacy' } },
+  { path: 'payment', component: PolicyComponent, data: { policy: 'payment' } },
+  // short addresses used around the site
+  { path: 'faq', redirectTo: 'help/faq' },
+  { path: 'contact', redirectTo: 'help/contact' },
+  { path: 'track', redirectTo: 'help/track-order' },
   {
     path:'help',component:HelpCenterComponent
   }, 
@@ -41,7 +55,7 @@ export const routes: Routes = [
     path:'check-out',component:CheckoutComponent
   },
     {
-    path:'profile',component:ProfileComponent
+    path:'profile',component:ProfileComponent, canActivate: [authGuard]
   },
      {
     path:'help/contact',component:ContactComponent
@@ -55,7 +69,7 @@ export const routes: Routes = [
 },
 {
   path: "admin/add-product",
-component:AddProductComponent},
+component:AddProductComponent, canActivate: [adminGuard]},
 
    { path: '**', component: NotFoundComponent }
 

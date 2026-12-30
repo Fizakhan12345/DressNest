@@ -1,146 +1,39 @@
 /* Full page background */
 .add-product-container {
-  min-height: 100vh;
-  background-image: url('/assets/images/newsletter.jpg');/* Change your image */
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-
-  position: relative;
+  min-height: calc(100vh - 110px);
+  padding: 3rem 1rem;
+  background: url('/assets/images/newsletter.jpg') center / cover no-repeat;
 }
 
-/* Dark overlay */
+/* Dark overlay for readability */
 .add-product-container::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.55);
-  z-index: 1;
+  background: rgba(66, 17, 26, .6);
 }
 
-/* Product card */
 .product-card {
   position: relative;
-  z-index: 2;
-
-  max-width: 500px;
   width: 100%;
-
-  background: rgba(255, 255, 255, 0.9);
+  max-width: 620px;
   padding: 2.5rem 2rem;
-  border-radius: 18px;
-
-  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-
-  animation: fadeIn 0.6s ease-in-out;
-}
-
-/* Title */
-.title {
-  text-align: center;
-  font-size: 2rem;
-  font-weight: 700;
-  color: #111;
-  margin-bottom: 0.5rem;
-}
-
-/* Subtitle */
-.subtitle {
-  text-align: center;
-  font-size: 0.95rem;
-  color: #555;
-  margin-bottom: 2rem;
-}
-
-/* Form group */
-.form-group {
-  margin-bottom: 1.2rem;
-}
-
-label {
-  display: block;
-  font-size: 0.9rem;
-  color: #333;
-  margin-bottom: 0.4rem;
-  font-weight: 600;
-}
-
-/* Inputs */
-.form-input {
-  width: 100%;
-  padding: 0.85rem 1rem;
-
-  border: 1px solid #ccc;
-  border-radius: 10px;
-
-  font-size: 1rem;
-
   background: #fff;
-  outline: none;
-  transition: 0.25s ease;
 }
 
-.form-input:focus {
-  border-color: #000;
-  box-shadow: 0 0 0 3px rgba(0,0,0,0.15);
-}
-
-/* Description box */
-.textarea {
-  height: 110px;
-  resize: none;
-}
-
-/* Upload input */
-.file-input {
-  background: #f7f7f7;
-  padding: 0.7rem;
-  border-radius: 10px;
-  border: 1px dashed #aaa;
-  width: 100%;
+/* Upload box */
+.drop {
+  display: block;
+  padding: 1.4rem;
+  text-align: center;
+  color: #6b5d61;
+  border: 1px dashed #4f7297;
+  background: #e9eff5;
   cursor: pointer;
-  transition: 0.25s ease;
-}
-
-.file-input:hover {
-  background: #eee;
-  border-color: #000;
-}
-
-/* Button */
-.add-btn {
-  width: 100%;
-  padding: 0.9rem;
-
-  background: #000;
-  color: white;
-  border: none;
-
-  border-radius: 10px;
-  font-size: 1.1rem;
-  font-weight: 600;
-
-  cursor: pointer;
-  transition: 0.25s ease;
-  margin-top: 0.5rem;
-}
-
-.add-btn:hover {
-  background: #333;
-}
-
-/* Animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  transition: border-color .2s, color .2s;
+  &:hover, &:focus-within { border-color: #5c1a22; color: #5c1a22; }
 }

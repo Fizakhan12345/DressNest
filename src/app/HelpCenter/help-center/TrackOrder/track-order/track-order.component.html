@@ -1,83 +1,48 @@
-
-<section
-  class="min-h-screen bg-[url('/assets/images/track.jpg')] bg-cover bg-center flex items-center justify-center px-4"
->
+<section class="relative min-h-[calc(100vh-110px)] bg-[url('/assets/images/track.jpg')] bg-cover bg-center flex items-center justify-center px-4 py-14">
   <!-- translucent overlay so text stays readable -->
-  <div class="absolute inset-0 bg-black/40"></div>
+  <div class="absolute inset-0 bg-maroon-dark/50"></div>
 
   <!-- CARD -->
-  <div
-    class="relative z-10 w-full max-w-md bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-8 space-y-6"
-  >
-    <h1 class="text-2xl font-semibold text-center text-gray-900">
-      Track Your Order
-    </h1>
+  <div class="relative z-10 w-full max-w-lg bg-white p-6 sm:p-10">
+    <h1 class="title-lg mb-6">Track your order</h1>
 
     <!-- FORM -->
-    <form
-      #trackForm="ngForm"
-      (ngSubmit)="onTrackOrder(trackForm)"
-      class="space-y-4"
-    >
-      <input
-        type="text"
-        name="orderNumber"
-        ngModel
-        required
-        placeholder="Order Number"
-        class="w-full border border-gray-300 p-3 rounded focus:ring-2 focus:ring-black/70 outline-none transition"
-      />
-
-      <input
-        type="text"
-        name="emailOrPhone"
-        ngModel
-        required
-        placeholder="Email or Phone Number"
-        class="w-full border border-gray-300 p-3 rounded focus:ring-2 focus:ring-black/70 outline-none transition"
-      />
-
-      <button
-        type="submit"
-        [disabled]="isLoading"
-        class="w-full bg-black text-white py-3 rounded font-semibold tracking-wide hover:bg-gray-800 transition"
-      >
+    <form #trackForm="ngForm" (ngSubmit)="onTrackOrder(trackForm)" class="space-y-5">
+      <div>
+        <label class="label" for="orderNumber">Order number</label>
+        <input id="orderNumber" type="text" name="orderNumber" [(ngModel)]="orderNumber" required placeholder="DN…" class="input" />
+      </div>
+      <div>
+        <label class="label" for="emailOrPhone">Email or phone number</label>
+        <input id="emailOrPhone" type="text" name="emailOrPhone" ngModel required class="input" />
+      </div>
+      <button type="submit" [disabled]="isLoading || trackForm.invalid" class="btn w-full">
+        <span *ngIf="isLoading" class="loader"></span>
         {{ isLoading ? 'Tracking…' : 'Track' }}
       </button>
     </form>
 
-    <!-- LOADING -->
-    <div
-      *ngIf="isLoading"
-      class="flex items-center justify-center gap-3 text-sm text-gray-600"
-    >
-      <span class="loader"></span>
-      Fetching order status…
-    </div>
+    <p *ngIf="notFound" class="alert-error mt-6 animate-panel" role="alert">
+      No order matches these details. Check the order number and use the email or phone you gave at checkout, or
+      <a routerLink="/help/contact" class="underline">contact us</a>.
+    </p>
 
     <!-- RESULT -->
-    <div
-      *ngIf="orderStatus"
-      class="border rounded-md p-4 bg-gray-50 text-sm text-gray-700 space-y-1"
-    >
-      <p>
-        <strong>Status:</strong>
-        <span
-          [ngClass]="{
-            'text-green-600': orderStatus.status === 'Shipped',
-            'text-blue-600': orderStatus.status === 'In Transit',
-            'text-red-600': orderStatus.status === 'Cancelled'
-          }"
-          >{{ orderStatus.status }}</span
-        >
-      </p>
-      <p>
-        <strong>Expected Delivery:</strong> {{ orderStatus.deliveryDate }}
-      </p>
-      <p>
-        <strong>Tracking ID:</strong> {{ orderStatus.trackingId }} via
-        {{ orderStatus.carrier }}
-      </p>
+    <div *ngIf="orderStatus as o" class="mt-8 animate-panel" role="status">
+      <p class="title-md">{{ o.status }}</p>
+      <p class="text-soft">Order {{ o.id }}, placed {{ o.placedAt | date:'d MMMM y' }}</p>
+
+      <ol class="track">
+        <li *ngFor="let s of stages; let i = index" [class.done]="i <= stageIndex">{{ s }}</li>
+      </ol>
+
+      <ul class="mt-6 border-t border-line text-sm">
+        <li *ngFor="let i of o.items" class="flex justify-between gap-4 py-2 border-b border-line">
+          <span>{{ i.title }} × {{ i.qty }}</span>
+          <span>₹{{ (i.price * i.qty) | number:'1.0-2' }}</span>
+        </li>
+      </ul>
+      <p class="flex justify-between mt-3 font-medium"><span>Total</span><span>₹{{ o.total | number:'1.0-2' }}</span></p>
     </div>
   </div>
 </section>

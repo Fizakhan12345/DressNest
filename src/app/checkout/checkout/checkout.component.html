@@ -1,201 +1,192 @@
-<!-- Gradient wrapper -->
-<section class="min-h-screen bg-gradient-to-br from-rose-50 to-indigo-100 p-4">
-  <div class="max-w-5xl mx-auto glass rounded-2xl shadow-xl
-              flex flex-col-reverse lg:flex-row overflow-hidden">
+<div class="wrap py-10 lg:py-14">
 
-    <!-- ===== Order Summary (collapsible on mobile) ===== -->
-<!-- ===== ORDER SUMMARY ===== -->
-<details
-  #summaryDetails
-  class="bg-white/90 backdrop-blur-md rounded-2xl shadow-md overflow-hidden
-         lg:bg-transparent lg:backdrop-blur-0 lg:rounded-none"
-  open
->
-  <!-- Mobile toggle bar -->
-  <summary
-    class="lg:hidden flex justify-between items-center px-6 py-4 cursor-pointer
-           text-sm font-medium text-gray-800 select-none"
-  >
-    <span>Order Summary</span>
-    <span
-      class="material-icons transition-transform duration-300"
-      [class.rotate-180]="summaryDetails.open"
-    >
-      expand_more
-    </span>
-  </summary>
-
-  <!-- Desktop heading -->
-  <h3 class="hidden lg:block text-xl font-semibold px-8 pt-10 text-gray-900">
-    Order Summary
-  </h3>
-
-  <!-- Items list -->
-  <div class="max-h-64 overflow-y-auto px-6 lg:px-8 pt-4 pb-6 lg:pb-8 space-y-4">
-    <div
-      *ngFor="let i of cart"
-      class="flex items-center gap-4 text-sm text-gray-800"
-    >
-      <img
-        [src]="i.image"
-        alt="{{ i.title }}"
-        class="w-14 h-14 rounded-md object-cover border border-gray-200 shadow-sm"
-      />
-      <div class="flex-1">
-        <p class="font-medium">{{ i.title }}</p>
-        <p class="text-xs text-gray-500">Qty: {{ i.qty }}</p>
-      </div>
-      <p class="font-semibold whitespace-nowrap">
-        ₹{{ (i.price * i.qty) | number }}
-      </p>
+  <!-- ===== Order placed ===== -->
+  <section *ngIf="placedOrder as o" class="max-w-2xl mx-auto text-center animate-panel" aria-live="polite">
+    <svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="m20 33 9 9 16-19"/></svg>
+    <h1 class="title-xl">Order placed</h1>
+    <p class="mt-4 text-lg">Your order number is <strong class="whitespace-nowrap">{{ o.id }}</strong></p>
+    <p class="mt-1 text-soft">{{ o.address.name }}, {{ o.address.city }}. Total ₹{{ o.total | number:'1.0-2' }}.</p>
+    <p *ngIf="demo" class="alert-note mt-8 text-left">
+      Test mode: this order is saved in this browser only. It has not been sent to the shop and no payment was taken.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a routerLink="/help/track-order" [queryParams]="{ order: o.id }" class="btn">Track this order</a>
+      <a routerLink="/products" class="btn-line">Continue shopping</a>
     </div>
-  </div>
+  </section>
 
-  <!-- Totals -->
-  <div class="border-t border-gray-200 px-6 lg:px-8 pt-4 pb-8 space-y-2 text-sm">
-    <div class="flex justify-between text-gray-700">
-      <span>Subtotal</span>
-      <span>₹{{ subtotal | number }}</span>
-    </div>
+  <!-- ===== Nothing to check out ===== -->
+  <section *ngIf="!placedOrder && cart.length === 0" class="py-16 px-6 text-center bg-denim-tint">
+    <h1 class="title-lg">Your cart is empty</h1>
+    <p class="mt-2 text-soft">Add something you love, then come back to check out.</p>
+    <a routerLink="/products" class="btn mt-6">Shop all products</a>
+  </section>
 
-    <div class="flex justify-between text-gray-700">
-      <span>Shipping</span>
-      <span>
-        {{ shipMethod === 'std' ? 'FREE' : '₹' + shippingFee() }}
-      </span>
-    </div>
-
-    <div class="flex justify-between text-base font-bold text-gray-900 pt-2">
-      <span>Total</span>
-      <span>₹{{ grandTotal | number }}</span>
-    </div>
-  </div>
-</details>
-
+  <div *ngIf="!placedOrder && cart.length > 0" class="grid lg:grid-cols-[1fr_380px] gap-10 lg:gap-16 items-start">
 
     <!-- ===== Form Column ===== -->
-    <form #f="ngForm" (ngSubmit)="onSubmit(f)"
-          class="flex-1 p-6 sm:p-8 md:p-10 space-y-8">
-
+    <form #f="ngForm" (ngSubmit)="onSubmit(f)" novalidate>
       <!-- Progress -->
-      <div class="flex items-center gap-4 text-sm font-medium">
-        <div [class.active]="step===1" class="step">1</div>
-        <div class="flex-1 h-px bg-gray-300"></div>
-        <div [class.active]="step===2" class="step">2</div>
-      </div>
+      <ol class="steps" aria-label="Checkout progress">
+        <li [class.active]="step===1" [class.done]="step===2"><span class="step">1</span> Delivery</li>
+        <li class="bar" [class.full]="step===2" aria-hidden="true"></li>
+        <li [class.active]="step===2"><span class="step">2</span> Payment</li>
+      </ol>
 
-      <h2 class="text-xl sm:text-2xl font-semibold">
+      <h1 class="title-lg mb-6">
         {{ step === 1 ? 'Billing & Shipping' : 'Payment' }}
-      </h2>
+      </h1>
 
-      <!-- ========== STEP 1 ========== -->
-      <ng-container *ngIf="step === 1">
-        <div class="grid sm:grid-cols-2 gap-4">
-         <mat-form-field appearance="fill" class="w-full">
-    <mat-label>Full Name</mat-label>
-    <input matInput name="name" ngModel required />
-  </mat-form-field>
-
-          <mat-form-field appearance="fill" class="w-full">
-            <mat-label>Email</mat-label>
-            <input matInput type="email" name="email" ngModel required />
-          </mat-form-field>
-
-          <mat-form-field appearance="fill" class="w-full">
-            <mat-label>Phone</mat-label>
-            <input matInput type="tel" name="phone" ngModel required />
-          </mat-form-field>
-
-          <mat-form-field appearance="fill" class="w-full">
-            <mat-label>Pincode</mat-label>
-            <input matInput name="pincode" ngModel required />
-          </mat-form-field>
-        </div>
-
-        <mat-form-field appearance="fill" class="w-full">
-          <mat-label>Address line 1</mat-label>
-          <input matInput name="address1" ngModel required />
-        </mat-form-field>
-
-        <mat-form-field appearance="fill" class="w-full">
-          <mat-label>Address line 2</mat-label>
-          <input matInput name="address2" ngModel />
-        </mat-form-field>
-
-        <div class="grid sm:grid-cols-3 gap-4">
-          <mat-form-field appearance="fill" class="w-full">
-            <mat-label>City</mat-label>
-            <input matInput name="city" ngModel required />
-          </mat-form-field>
-
-          <mat-form-field appearance="fill" class="w-full">
-            <mat-label>State</mat-label>
-            <input matInput name="state" ngModel required />
-          </mat-form-field>
-
-          <mat-form-field appearance="fill" class="w-full">
-            <mat-label>Country</mat-label>
-            <input matInput name="country" ngModel required />
-          </mat-form-field>
+      <!-- ========== STEP 1 ========== -->
+      <div *ngIf="step === 1" class="animate-panel">
+        <div class="grid sm:grid-cols-6 gap-x-4 gap-y-5">
+          <div class="sm:col-span-3">
+            <label class="label" for="name">Full name</label>
+            <input id="name" name="name" #name="ngModel" [(ngModel)]="address.name" required autocomplete="name" class="input" />
+            <p class="field-error" *ngIf="name.invalid && name.touched">Enter your full name</p>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="label" for="email">Email</label>
+            <input id="email" name="email" #email="ngModel" [(ngModel)]="address.email" required type="email" email autocomplete="email" class="input" />
+            <p class="field-error" *ngIf="email.invalid && email.touched">Enter a valid email address</p>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="label" for="phone">Phone</label>
+            <input id="phone" name="phone" #phone="ngModel" [(ngModel)]="address.phone" required type="tel" pattern="[+0-9 \-]{10,16}" autocomplete="tel" class="input" />
+            <p class="field-error" *ngIf="phone.invalid && phone.touched">Enter a phone number with at least 10 digits</p>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="label" for="pincode">Pincode</label>
+            <input id="pincode" name="pincode" #pincode="ngModel" [(ngModel)]="address.pincode" required inputmode="numeric" pattern="[0-9A-Za-z \-]{4,10}" autocomplete="postal-code" class="input" />
+            <p class="field-error" *ngIf="pincode.invalid && pincode.touched">Enter your pincode</p>
+          </div>
+          <div class="sm:col-span-6">
+            <label class="label" for="address1">Address line 1</label>
+            <input id="address1" name="address1" #address1="ngModel" [(ngModel)]="address.address1" required autocomplete="address-line1" class="input" />
+            <p class="field-error" *ngIf="address1.invalid && address1.touched">Enter your house number and street</p>
+          </div>
+          <div class="sm:col-span-6">
+            <label class="label" for="address2">Address line 2 (optional)</label>
+            <input id="address2" name="address2" #address2="ngModel" [(ngModel)]="address.address2" autocomplete="address-line2" class="input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="city">City</label>
+            <input id="city" name="city" #city="ngModel" [(ngModel)]="address.city" required autocomplete="address-level2" class="input" />
+            <p class="field-error" *ngIf="city.invalid && city.touched">Enter your city</p>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="state">State</label>
+            <input id="state" name="state" #state="ngModel" [(ngModel)]="address.state" required autocomplete="address-level1" class="input" />
+            <p class="field-error" *ngIf="state.invalid && state.touched">Enter your state</p>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="country">Country</label>
+            <input id="country" name="country" #country="ngModel" [(ngModel)]="address.country" required autocomplete="country-name" class="input" />
+            <p class="field-error" *ngIf="country.invalid && country.touched">Enter your country</p>
+          </div>
         </div>
 
         <!-- Shipping Method -->
-        <div class="mt-4">
-          <p class="text-sm font-medium mb-1">Shipping Method</p>
-          <mat-radio-group [(ngModel)]="shipMethod" name="ship" class="flex flex-col gap-2">
-            <mat-radio-button value="std">Standard (4‑7 days) – FREE</mat-radio-button>
-            <mat-radio-button value="xprs">Express (1‑2 days) – ₹149</mat-radio-button>
-          </mat-radio-group>
-        </div>
+        <fieldset class="mt-8">
+          <legend class="label">Shipping method</legend>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="choice" [class.on]="shipMethod==='std'">
+              <input type="radio" name="ship" value="std" [(ngModel)]="shipMethod" />
+              <span>Standard <small>4–7 days</small></span><span>FREE</span>
+            </label>
+            <label class="choice" [class.on]="shipMethod==='xprs'">
+              <input type="radio" name="ship" value="xprs" [(ngModel)]="shipMethod" />
+              <span>Express <small>1–2 days</small></span><span>₹149</span>
+            </label>
+          </div>
+        </fieldset>
 
-        <button mat-flat-button color="primary" class="w-full mt-6"
-                type="button" (click)="step = 2">
-          Continue to Payment
-        </button>
-      </ng-container>
+        <button class="btn w-full mt-8" type="submit">Continue to Payment</button>
+      </div>
 
-      <!-- ========== STEP 2 ========== -->
-      <ng-container *ngIf="step === 2">
-        <p class="text-sm font-medium mb-2">Payment Method</p>
-        <mat-radio-group [(ngModel)]="payMethod" name="method" class="flex gap-4 flex-wrap">
-          <mat-radio-button value="card">💳 Card</mat-radio-button>
-          <mat-radio-button value="upi">🔗 UPI</mat-radio-button>
-          <mat-radio-button value="cod">🏷 COD</mat-radio-button>
-        </mat-radio-group>
+      <!-- ========== STEP 2 ========== -->
+      <div *ngIf="step === 2" class="animate-panel">
+        <p *ngIf="demo" class="alert-note mb-6">
+          Test mode: online payment is not connected yet and no money is taken. Do not enter real card details.
+        </p>
+
+        <fieldset>
+          <legend class="label">Payment method</legend>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <label class="choice" [class.on]="payMethod==='card'">
+              <input type="radio" name="method" value="card" [(ngModel)]="payMethod" /><span>Card</span>
+            </label>
+            <label class="choice" [class.on]="payMethod==='upi'">
+              <input type="radio" name="method" value="upi" [(ngModel)]="payMethod" /><span>UPI</span>
+            </label>
+            <label class="choice" [class.on]="payMethod==='cod'">
+              <input type="radio" name="method" value="cod" [(ngModel)]="payMethod" /><span>Cash on delivery</span>
+            </label>
+          </div>
+        </fieldset>
 
         <!-- Card details -->
-        <div *ngIf="payMethod==='card'" class="space-y-4 pt-4">
-          <mat-form-field appearance="fill" class="w-full">
-            <mat-label>Card number</mat-label>
-            <input matInput name="cardNo" ngModel required />
-          </mat-form-field>
-
-          <div class="grid grid-cols-3 gap-4">
-            <mat-form-field appearance="fill" class="col-span-2">
-              <mat-label>MM/YY</mat-label>
-              <input matInput name="exp" ngModel required />
-            </mat-form-field>
-            <mat-form-field appearance="fill">
-              <mat-label>CVV</mat-label>
-              <input matInput name="cvv" ngModel required />
-            </mat-form-field>
+        <div *ngIf="payMethod==='card'" class="grid grid-cols-2 gap-x-4 gap-y-5 pt-6 animate-panel">
+          <div class="col-span-2">
+            <label class="label" for="cardNo">Card number</label>
+            <input id="cardNo" name="cardNo" #cardNo="ngModel" ngModel required inputmode="numeric" pattern="[0-9 ]{12,23}" autocomplete="off" class="input" />
+            <p class="field-error" *ngIf="cardNo.invalid && cardNo.touched">Enter the card number</p>
+          </div>
+          <div>
+            <label class="label" for="exp">Expiry (MM/YY)</label>
+            <input id="exp" name="exp" #exp="ngModel" ngModel required placeholder="MM/YY" pattern="(0[1-9]|1[0-2])\/[0-9]{2}" autocomplete="off" class="input" />
+            <p class="field-error" *ngIf="exp.invalid && exp.touched">Use the format MM/YY</p>
+          </div>
+          <div>
+            <label class="label" for="cvv">CVV</label>
+            <input id="cvv" name="cvv" #cvv="ngModel" ngModel required type="password" inputmode="numeric" pattern="[0-9]{3,4}" autocomplete="off" class="input" />
+            <p class="field-error" *ngIf="cvv.invalid && cvv.touched">Enter the 3 or 4 digit code</p>
           </div>
         </div>
 
         <!-- UPI -->
-        <mat-form-field *ngIf="payMethod==='upi'" appearance="fill"
-                        class="w-full mt-4">
-          <mat-label></mat-label>
-          <input matInput name="upi" ngModel required />
-        </mat-form-field>
+        <div *ngIf="payMethod==='upi'" class="pt-6 animate-panel">
+          <div>
+            <label class="label" for="upi">UPI ID</label>
+            <input id="upi" name="upi" #upi="ngModel" ngModel required placeholder="name@bank" pattern="[A-Za-z0-9._\-]+@[A-Za-z0-9]+" autocomplete="off" class="input" />
+            <p class="field-error" *ngIf="upi.invalid && upi.touched">Enter a UPI ID like name&#64;bank</p>
+          </div>
+        </div>
 
-        <button mat-raised-button color="accent" class="w-full mt-6" type="submit">
-          Place Order
-        </button>
-
-        <button mat-button class="w-full text-center mt-2" type="button"
-                (click)="step = 1">← Back</button>
-      </ng-container>
+        <button class="btn w-full mt-8" type="submit">Place Order</button>
+        <button type="button" class="link block mx-auto mt-5" (click)="back()">Back to delivery</button>
+      </div>
     </form>
+
+    <!-- ===== ORDER SUMMARY ===== -->
+    <aside class="order-first lg:order-none lg:sticky lg:top-28 bg-denim-tint">
+      <details #summaryDetails open>
+        <summary class="flex justify-between items-center px-6 py-5 cursor-pointer select-none list-none">
+          <span class="title-md">Order summary</span>
+          <svg class="w-5 h-5 transition-transform duration-300 lg:hidden" [class.rotate-180]="summaryDetails.open"
+               viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+
+        <!-- Items list -->
+        <div class="max-h-72 overflow-y-auto px-6 pb-4 space-y-4">
+          <div *ngFor="let i of cart" class="flex items-center gap-4 text-sm">
+            <img [src]="api.imageUrl(i.image)" [alt]="i.title" class="w-14 h-[72px] object-cover bg-white"
+                 onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+            <div class="flex-1">
+              <p class="font-medium">{{ i.title }}</p>
+              <p class="text-soft">Qty: {{ i.qty }}</p>
+            </div>
+            <p class="font-medium whitespace-nowrap">₹{{ (i.price * i.qty) | number:'1.0-2' }}</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- Totals -->
+      <div class="mx-6 py-5 border-t border-denim/20 space-y-2">
+        <div class="flex justify-between"><span>Subtotal</span><span>₹{{ subtotal | number:'1.0-2' }}</span></div>
+        <div class="flex justify-between"><span>Shipping</span><span>{{ shipMethod === 'std' ? 'FREE' : '₹' + shippingFee() }}</span></div>
+        <div class="flex justify-between pt-2 text-lg font-medium"><span>Total</span><span>₹{{ grandTotal | number:'1.0-2' }}</span></div>
+      </div>
+    </aside>
   </div>
-</section>
+</div>

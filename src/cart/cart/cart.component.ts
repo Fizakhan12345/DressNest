@@ -1,55 +1,42 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-interface CartItem {
-  id: number;
-  title: string;
-  image: string;
-  price: number;   // unit price
-  qty: number;
-  size?: string;
-}
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ApiServiceService } from '../../app/authService/api-service.service';
+import { CartItem, ShopService } from '../../app/core/services/shop.service';
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule,RouterLink,RouterLinkActive],
+  imports: [CommonModule,RouterLink],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.scss'
 })
 
 export class CartComponent {
-  cart: CartItem[] = [
-    {
-      id   : 1,
-      title: 'Boho Chic Kurti Set',
-      image: 'assets/images/Dresses.jpg',
-      price: 1299,
-      qty  : 1,
-      size : 'M'
-    },
-    {
-      id   : 2,
-      title: 'Denim Corset Top',
-      image: 'assets/images/JeansTops.jpg',
-      price: 999,
-      qty  : 2,
-      size : 'S'
-    }
-  ];
+  shop = inject(ShopService);
+  api = inject(ApiServiceService);
+
+  get cart(): CartItem[] {
+    return this.shop.cart();
+  }
 
   /** Increase / decrease quantity */
   changeQty(item: CartItem, delta: number) {
     const newQty = item.qty + delta;
-    if (newQty >= 1) item.qty = newQty;
+    if (newQty >= 1) {
+      this.shop.saveCart(this.cart.map(i => i.id === item.id ? { ...i, qty: newQty } : i));
+    }
   }
 
   /** Remove an item entirely */
   removeItem(id: number) {
-    this.cart = this.cart.filter(p => p.id !== id);
+    this.shop.saveCart(this.cart.filter(p => p.id !== id));
   }
+
+  trackById = (_: number, item: CartItem) => item.id;
 
   /** Cart total */
   get total(): number {
     return this.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
   }
 }
+

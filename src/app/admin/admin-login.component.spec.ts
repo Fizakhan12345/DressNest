@@ -1,3 +1,4 @@
+import { testProviders } from '../testing/providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AdminLoginComponent } from './admin-login.component';
 
@@ -8,7 +9,8 @@ describe('AdminLoginComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminLoginComponent]
+      imports: [AdminLoginComponent],
+      providers: testProviders
     })
     .compileComponents();
     

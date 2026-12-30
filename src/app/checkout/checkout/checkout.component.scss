@@ -1,32 +1,32 @@
-/* Glass effect */
-.glass { background: rgba(255,255,255,0.8); backdrop-filter: blur(14px); }
-
 /* Progress steps */
-.step { @apply h-8 w-8 rounded-full flex items-center justify-center bg-gray-300 text-gray-600 transition; }
-.step.active { @apply bg-black text-white; }
-
-/* Floating-label inputs */
-.field { @apply relative; }
-.field input { @apply w-full border border-gray-300 rounded-md py-3 px-4 bg-transparent placeholder-transparent focus:outline-none focus:ring-2 focus:ring-black/70; }
-.field label {
-  @apply absolute left-4 top-3 text-gray-500 transition-all pointer-events-none;
+.steps { @apply flex items-center gap-3 mb-8 text-soft; }
+.steps li { @apply flex items-center gap-2; }
+.step { @apply h-8 w-8 rounded-full flex items-center justify-center border border-line transition-colors duration-300; }
+.steps .active { @apply text-ink font-medium; }
+.steps .active .step,
+.steps .done .step { @apply bg-maroon border-maroon text-white; }
+.steps .bar { @apply flex-1 h-px bg-line relative; }
+.steps .bar::after {
+  content: ""; @apply absolute inset-0 bg-maroon;
+  transform: scaleX(0); transform-origin: left; transition: transform .5s ease;
 }
-.field input:not(:placeholder-shown) + label,
-.field input:focus + label {
-  @apply -translate-y-4 scale-90 text-gray-600;
+.steps .bar.full::after { transform: none; }
+
+/* Radio choices */
+.choice {
+  @apply flex items-center gap-3 px-4 py-3 border border-line cursor-pointer transition-colors duration-200 hover:border-maroon/50;
+  input { accent-color: #5c1a22; @apply w-4 h-4; }
+  span:nth-of-type(1) { @apply flex-1; }
+  small { @apply block text-sm text-soft; }
 }
+.choice.on { @apply border-maroon bg-maroon-tint; }
 
-/* Radio / pills */
-.radio input { @apply mr-2 accent-black; }
-.pill { @apply flex-1 text-center py-2 rounded-full border border-gray-300; }
-.pill.active { @apply bg-black text-white border-black; }
-
-/* Buttons */
-.btn-primary { @apply bg-black text-white py-3 rounded-lg font-medium hover:bg-gray-900; }
-.btn-success { @apply bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium; }
-/* checkout.component.scss */
-
-/* Glass & progress styles retained */
-.glass        { background: rgba(255,255,255,0.8); backdrop-filter: blur(14px); }
-.step         { @apply h-8 w-8 rounded-full flex items-center justify-center bg-gray-300 text-gray-600; }
-.step.active  { @apply bg-indigo-600 text-white; }
+/* Order placed: the tick draws itself once */
+.tick {
+  @apply w-20 h-20 mx-auto mb-6;
+  fill: none; stroke: #5c1a22; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  circle { stroke-dasharray: 183; animation: draw .7s ease backwards; }
+  path   { stroke-dasharray: 40;  animation: drawTick .35s .6s ease backwards; }
+}
+@keyframes draw { from { stroke-dashoffset: 183; } }
+@keyframes drawTick { from { stroke-dashoffset: 40; } }

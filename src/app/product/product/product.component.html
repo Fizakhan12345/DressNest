@@ -1,22 +1,29 @@
 <!-- Page Header -->
 <header class="page-header">
-  <p class="breadcrumb">Home &nbsp;/&nbsp; All Products</p>
+  <p class="breadcrumb"><a routerLink="/">Home</a> &nbsp;/&nbsp; All Products</p>
   <h1 class="page-title">Our Collection</h1>
   <p class="page-subtitle">Curated styles that define elegance</p>
 </header>
 
 <!-- Toolbar -->
 <div class="toolbar">
-  <span class="count">
-    Showing <strong>{{ products.length }}</strong> products
-  </span>
+  <div class="chips" *ngIf="categories.length" role="group" aria-label="Category">
+    <button type="button" class="chip" [class.on]="!category" [attr.aria-pressed]="!category" (click)="category = ''">All</button>
+    <button type="button" class="chip" *ngFor="let c of categories"
+            [class.on]="sameCategory(c, category)" [attr.aria-pressed]="sameCategory(c, category)"
+            (click)="category = c">{{ c }}</button>
+  </div>
 
   <div class="toolbar-actions">
-    <select class="sort-select">
-      <option>Sort by: Featured</option>
-      <option>Price: Low to High</option>
-      <option>Price: High to Low</option>
-      <option>Newest First</option>
+    <span class="count">
+      Showing <strong>{{ visibleProducts.length }}</strong> products
+    </span>
+    <input type="search" class="search-input" [(ngModel)]="search" placeholder="Search" aria-label="Search products" />
+    <select class="sort-select" [(ngModel)]="sort" aria-label="Sort products">
+      <option value="featured">Sort by: Featured</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+      <option value="new">Newest First</option>
     </select>
   </div>
 </div>
@@ -39,27 +46,34 @@
 </div>
 
 <!-- Product Grid -->
-<section class="product-grid" *ngIf="!loading && !error && products.length > 0">
+<section class="product-grid" *ngIf="!loading && !error && visibleProducts.length > 0">
   <article
     class="product-card"
-    *ngFor="let p of products; trackBy: trackById; let i = index"
-    [style.animation-delay]="(i * 80) + 'ms'"
+    *ngFor="let p of visibleProducts; trackBy: trackById; let i = index"
+    [style.animation-delay]="(i % 8 * 50) + 'ms'"
   >
     <!-- Image Area -->
     <div class="card-image">
-      <img
-    [src]="getImageUrl(p.image)"
-    [alt]="p.name"
-    loading="lazy"
-    onerror="this.src='https://placehold.co/600x750?text=No+Image'"
-  />
+      <a [routerLink]="['/products', p.product_id]" class="image-link">
+        <img
+          [src]="getImageUrl(p.image)"
+          [alt]="p.name"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='/assets/images/no-image.svg'"
+        />
+      </a>
+      <button type="button" class="wish-btn" [class.on]="shop.isWished(p.product_id)"
+              [attr.aria-pressed]="shop.isWished(p.product_id)" [attr.aria-label]="'Save ' + p.name + ' to wishlist'"
+              (click)="shop.toggleWish(p)">
+        <svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.6 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.3-8.5 11.2-8.5 11.2z"/></svg>
+      </button>
 
       <!-- Category Tag -->
       <span *ngIf="p.category_name" class="category-tag">{{ p.category_name }}</span>
 
       <!-- Hover Overlay -->
       <div class="card-overlay">
-        <button class="overlay-btn quick-view-btn">
+        <button type="button" class="overlay-btn quick-view-btn" (click)="quickView = p">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
             <circle cx="12" cy="12" r="3"/>
@@ -84,7 +98,7 @@
 
     <!-- Product Info -->
     <div class="card-info">
-      <h3 class="product-name">{{ p.name }}</h3>
+      <h3 class="product-name"><a [routerLink]="['/products', p.product_id]">{{ p.name }}</a></h3>
       <p class="product-desc" *ngIf="p.description">{{ p.description }}</p>
       <div class="price-row">
         <span class="current-price">₹{{ p.price | number:'1.0-0' }}</span>
@@ -94,7 +108,7 @@
         </span>
       </div>
       <button class="add-to-cart-btn"   (click)="addToCart(p)"
-  [disabled]="addingToCartId === p.product_id">Add to Cart</button>
+  [disabled]="addingToCartId === p.product_id">{{ addingToCartId === p.product_id ? 'Adding…' : 'Add to Cart' }}</button>
     </div>
   </article>
 </section>
@@ -104,4 +118,28 @@
   <span class="state-icon empty-icon">✦</span>
   <p class="state-title">No products yet</p>
   <p class="state-text">Check back soon — new arrivals are on the way.</p>
+</div>
+
+<!-- Nothing matches the filters -->
+<div *ngIf="!loading && !error && products.length > 0 && visibleProducts.length === 0" class="state-container">
+  <p class="state-title">Nothing matches your search</p>
+  <p class="state-text">Try another word, or look through everything we have.</p>
+  <button type="button" class="retry-btn" (click)="clearFilters()">Show all products</button>
+</div>
+
+<!-- Quick View -->
+<div *ngIf="quickView as p" class="qv-backdrop" (click)="quickView = null">
+  <div class="qv animate-panel" role="dialog" aria-modal="true" [attr.aria-label]="p.name" (click)="$event.stopPropagation()">
+    <img [src]="getImageUrl(p.image)" [alt]="p.name" onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+    <div class="qv-body">
+      <button type="button" class="qv-close" aria-label="Close" (click)="quickView = null">✕</button>
+      <h2 class="title-lg">{{ p.name }}</h2>
+      <p class="mt-2 text-lg">₹{{ p.price | number:'1.0-0' }}</p>
+      <p class="mt-4 text-soft leading-relaxed" *ngIf="p.description">{{ p.description }}</p>
+      <button type="button" class="btn w-full mt-6" (click)="addToCart(p)" [disabled]="addingToCartId === p.product_id">
+        {{ addingToCartId === p.product_id ? 'Adding…' : 'Add to Cart' }}
+      </button>
+      <a [routerLink]="['/products', p.product_id]" class="link inline-block mt-4">View full details</a>
+    </div>
+  </div>
 </div>

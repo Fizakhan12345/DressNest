@@ -1,8 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { ApiServiceService } from '../../authService/api-service.service';
+import { ShopService } from '../../core/services/shop.service';
+import { ToastService } from '../../core/services/toast.service';
 interface User {
-  avatarUrl: string;
   name: string;
   email: string;
   phone: string;
@@ -14,29 +17,41 @@ interface User {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule,FormsModule],
+  imports: [CommonModule,FormsModule,RouterLink],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss'
 })
 export class ProfileComponent {
- user: User = {
-    avatarUrl: '/assets/avatar-placeholder.png',
-    name: 'Jane Doe',
-    email: 'jane.doe@example.com',
-    phone: '+91 98765 43210',
-    address: '123 Fashion St',
-    city: 'Mumbai',
-    state: 'Maharashtra',
-    country: 'India'
-  };
+  shop = inject(ShopService);
+  api = inject(ApiServiceService);
+  private toast = inject(ToastService);
+  private router = inject(Router);
 
-  // Stats could come from a service
-  ordersCount = 12;
-  wishlistCount = 5;
-  savedAddressCount = 2;
+  tab: 'details' | 'orders' | 'wishlist' = 'details';
+  user: User = { name: '', email: '', phone: '', address: '', city: '', state: '', country: '' };
+
+  constructor() {
+    // Fill the form from the signed-in account, then from what was saved on this page
+    effect(() => {
+      const account = this.shop.user();
+      if (!account) return;
+      const name = account.name || [account.first_name, account.last_name].filter(Boolean).join(' ');
+      this.user = { ...this.user, name, email: account.email ?? '', phone: account.phone ?? '', ...this.shop.readProfile() };
+    });
+  }
+
+  get ordersCount() { return this.shop.orders().length; }
+  get wishlistCount() { return this.shop.wishlist().length; }
+  get initial() { return (this.user.name || this.user.email || '?').charAt(0).toUpperCase(); }
 
   saveProfile() {
     // TODO: call API to save user changes
-    alert('Profile saved!');
+    this.shop.saveProfile(this.user);
+    this.toast.show('Profile saved in this browser');
+  }
+
+  signOut() {
+    this.shop.signOut();
+    this.router.navigate(['/home']);
   }
 }

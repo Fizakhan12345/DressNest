@@ -2,48 +2,63 @@
 
   <div class="product-card">
 
-    <h2 class="title">Add New Product</h2>
-    <p class="subtitle">Upload product details to DressNest Store</p>
+    <div class="flex items-start justify-between gap-4">
+      <h1 class="title-lg">Add new product</h1>
+      <button type="button" class="link text-sm mt-2 whitespace-nowrap" (click)="signOut()">Sign out</button>
+    </div>
+    <p class="mt-1 mb-8 text-soft">Upload product details to DressNest Store</p>
 
-    <form class="form">
+    <form #f="ngForm" (ngSubmit)="submit(f)" class="space-y-5" novalidate>
 
       <!-- Name -->
-      <div class="form-group">
-        <label>Product Name</label>
-        <input [(ngModel)]="name" name="name" placeholder="Enter product name" class="form-input">
+      <div>
+        <label class="label" for="name">Product name</label>
+        <input id="name" [(ngModel)]="name" name="name" #n="ngModel" required class="input">
+        <p class="field-error" *ngIf="n.invalid && n.touched">Enter a product name</p>
       </div>
 
-      <!-- Price -->
-      <div class="form-group">
-        <label>Price</label>
-        <input [(ngModel)]="price" name="price" placeholder="Enter price" class="form-input">
+      <div class="grid sm:grid-cols-2 gap-5">
+        <!-- Price -->
+        <div>
+          <label class="label" for="price">Price (₹)</label>
+          <input id="price" [(ngModel)]="price" name="price" #p="ngModel" required pattern="[0-9]+([.][0-9]{1,2})?" inputmode="decimal" class="input">
+          <p class="field-error" *ngIf="p.invalid && p.touched">Enter a price in numbers, like 1299</p>
+        </div>
+
+        <!-- Category -->
+        <div>
+          <label class="label" for="category_id">Category</label>
+          <select id="category_id" [(ngModel)]="category_id" name="category_id" #c="ngModel" required class="input">
+            <option value="" disabled>Select Category</option>
+            <option value="1">Western</option>
+            <option value="2">Saree</option>
+            <option value="3">Jumpsuit</option>
+          </select>
+          <p class="field-error" *ngIf="c.invalid && c.touched">Choose a category</p>
+        </div>
       </div>
 
       <!-- Description -->
-      <div class="form-group">
-        <label>Description</label>
-        <textarea [(ngModel)]="description" name="description" placeholder="Enter product description" class="form-input textarea"></textarea>
-      </div>
-
-      <!-- Category -->
-      <div class="form-group">
-        <label>Select Category</label>
-        <select [(ngModel)]="category_id" name="category_id" class="form-input">
-          <option value="" disabled selected>Select Category</option>
-          <option value="1">Western</option>
-          <option value="2">Saree</option>
-          <option value="3">Jumpsuit</option>
-        </select>
+      <div>
+        <label class="label" for="description">Description</label>
+        <textarea id="description" [(ngModel)]="description" name="description" rows="4" class="input"></textarea>
       </div>
 
       <!-- Image Upload -->
-      <div class="form-group">
-        <label>Upload Images</label>
-        <input type="file" (change)="onFileChange($event)" multiple class="file-input">
+      <div>
+        <label class="drop">
+          {{ images.length ? images.length + (images.length === 1 ? ' image' : ' images') + ' selected. Choose again to replace.' : 'Choose product images' }}
+          <input #file type="file" accept="image/*" (change)="onFileChange($event)" multiple class="sr-only">
+        </label>
+        <div *ngIf="previews.length" class="flex flex-wrap gap-3 mt-3">
+          <img *ngFor="let src of previews" [src]="src" alt="" class="w-16 h-20 object-cover animate-panel" />
+        </div>
       </div>
 
+      <p class="alert-error animate-panel" role="alert" *ngIf="error">{{ error }}</p>
+
       <!-- Button -->
-      <button (click)="submit()" class="add-btn">Upload Product</button>
+      <button type="submit" class="btn w-full" [disabled]="saving">{{ saving ? 'Uploading…' : 'Upload Product' }}</button>
 
     </form>
 
