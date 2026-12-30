@@ -6,6 +6,7 @@ import { ApiServiceService } from '../../authService/api-service.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Address, CartItem, ShopService } from '../../core/services/shop.service';
 import { MoneyPipe } from '../../shared/money.pipe';
+import { errorText } from '../../core/error-text';
 
 @Component({
   selector: 'app-checkout',
@@ -86,7 +87,7 @@ export class CheckoutComponent {
       },
       error: (err) => {
         this.placing = false;
-        this.toast.error(err.error?.message || 'Could not place your order. Please try again.');
+        this.toast.error(errorText(err, 'Could not place your order. Please try again.'));
       },
     });
   }

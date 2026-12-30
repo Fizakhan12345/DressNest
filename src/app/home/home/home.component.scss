@@ -21,6 +21,12 @@
   animation: settle 2.4s cubic-bezier(.2, .7, .2, 1) backwards;
 }
 
+/* Depth while scrolling, in browsers that support it */
+@supports (animation-timeline: scroll()) {
+  .hero-copy { animation: driftAway linear both; animation-timeline: scroll(); animation-range: 0 85vh; }
+}
+@keyframes driftAway { to { transform: translateY(90px); opacity: .1; } }
+
 /* Dark only behind the words, so the outfits stay visible */
 .hero-shade {
   position: absolute;
@@ -77,45 +83,101 @@
 .band:focus-within .band-track { animation-play-state: paused; }
 @keyframes band { to { transform: translateX(-50%); } }
 
-/* ── Wardrobe doors ───────────────────────────── */
-.doors { display: flex; height: 640px; overflow: hidden; }
+/* ── Categories ───────────────────────────────── */
+.category { display: block; }
 
-.door {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
+.category-photo {
+  display: block;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  transition: flex-grow .7s cubic-bezier(.2, .7, .2, 1);
+  background: #e9eff5;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: filter .5s;
+    transition: transform .8s cubic-bezier(.2, .7, .2, 1);
   }
-
-  &:focus-visible { outline-offset: -6px; outline-color: #fff; }
 }
 
-.door-name {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 5rem 1.25rem 1.25rem;
-  color: #fff;
-  font: 600 1.75rem/1.1 'Cormorant Garamond', Georgia, serif;
-  background: linear-gradient(to top, rgba(33, 13, 17, .75), transparent);
+.category-name {
+  position: relative;
+  display: inline-block;
+  margin-top: .9rem;
+  font: 600 1.7rem/1.2 'Cormorant Garamond', Georgia, serif;
+
+  /* The line draws itself under the name */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: #5c1a22;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+  }
 }
 
-@media (hover: hover) {
-  .doors:hover .door:not(:hover) img { filter: brightness(.65); }
-  .door:hover { flex-grow: 1.9; }
-}
-.door:focus-visible { flex-grow: 1.9; }
+.category:hover img, .category:focus-visible img { transform: scale(1.05); }
+.category:hover .category-name::after, .category:focus-visible .category-name::after { transform: none; }
 
 @media (max-width: 900px) {
   .hero-photo { background-position: 44% 0; }
-  .doors { height: 58vh; min-height: 340px; }
-  .door-name { padding: 4rem .75rem .9rem; font-size: 1.3rem; }
+  .category-name { font-size: 1.4rem; margin-top: .6rem; }
 }
+
+/* ── What are you dressing for? ───────────────── */
+.occasion-photo {
+  aspect-ratio: 4 / 5;
+  max-height: 760px;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  background: #5c1a22;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+  }
+  .before { opacity: 1; z-index: 1; }
+  .on { opacity: 1; z-index: 2; animation: wipe .8s cubic-bezier(.2, .7, .2, 1); }
+}
+@keyframes wipe {
+  from { clip-path: inset(100% 0 0 0); transform: scale(1.08); }
+  to   { clip-path: inset(0 0 0 0); transform: none; }
+}
+
+.occasion {
+  display: block;
+  width: 100%;
+  padding: .85rem 0;
+  text-align: left;
+  color: #6b5d61;
+  transition: color .25s;
+
+  &:hover, &.on { color: #5c1a22; }
+}
+.occasion-title {
+  display: inline-block;
+  font: 500 clamp(1.6rem, 2.4vw, 2.2rem)/1.15 'Cormorant Garamond', Georgia, serif;
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.occasion.on .occasion-title { font-weight: 600; }
+.occasion:hover .occasion-title { transform: translateX(8px); }
+
+.occasion-text {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .35s cubic-bezier(.2, .7, .2, 1), visibility .35s;
+  &.open { grid-template-rows: 1fr; visibility: visible; }
+}
+
+@media (max-width: 1023px) { .occasion-photo { aspect-ratio: 1; max-height: 520px; } }

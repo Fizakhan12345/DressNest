@@ -5,6 +5,7 @@ import { ApiServiceService } from '../../authService/api-service.service';
 import { Product, ShopService, Variant } from '../../core/services/shop.service';
 import { SizePickerComponent } from '../size-picker/size-picker.component';
 import { FlyToCartService } from '../../core/services/fly-to-cart.service';
+import { errorText } from '../../core/error-text';
 import { ToastService } from '../../core/services/toast.service';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { MoneyPipe } from '../../shared/money.pipe';
@@ -48,8 +49,8 @@ export class ProductDetailComponent implements OnInit {
         this.loading = false;
         this.pick();
       },
-      error: () => {
-        this.error = 'Failed to load this product';
+      error: (err) => {
+        this.error = errorText(err, 'Failed to load this product');
         this.loading = false;
       },
     });

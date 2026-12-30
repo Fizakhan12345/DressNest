@@ -1,5 +1,6 @@
 <!-- Hero: the shop's own photo, full width -->
 <section class="hero">
+  <!-- Moves a little slower than the page while scrolling -->
   <div class="hero-photo" style="background-image:url('/assets/images/bg-image.jpg')"></div>
   <div class="hero-shade"></div>
 
@@ -49,25 +50,37 @@
   </div>
 </nav>
 
-<!-- Three wardrobe doors. Hover, focus or tap one to open it. -->
-<section class="doors" aria-label="Shop by style">
-  <a *ngFor="let door of doors; let i = index" class="door" [appReveal]="i * 120"
-     routerLink="/products" [queryParams]="door.query" [attr.aria-label]="'Shop ' + door.title">
-    <img [src]="door.image" alt="" loading="lazy" [style.object-position]="door.focus" />
-    <span class="door-name">{{ door.title }}</span>
-  </a>
+<!-- Categories: one card each, with space around every photo -->
+<section class="wrap py-16 lg:py-24">
+  <h2 class="title-lg">Shop by category</h2>
+  <p class="mt-2 mb-8 lg:mb-10 text-lg text-soft">Pick a style to see everything in it.</p>
+
+  <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-6 lg:gap-x-8 lg:gap-y-12">
+    <a *ngFor="let c of categories; let i = index" class="category" [appReveal]="(i % 3) * 100"
+       routerLink="/products" [queryParams]="{ category: c.category }">
+      <span class="category-photo">
+        <img [src]="c.image" (error)="c.image = c.fallback" alt="" loading="lazy" [style.object-position]="c.focus" />
+      </span>
+      <span class="category-name">{{ c.title }}</span>
+      <span class="hidden sm:block mt-1 text-soft">{{ c.text }}</span>
+    </a>
+  </div>
 </section>
 
-<!-- Quote on the second background photo -->
-<section class="relative bg-cover bg-center min-h-[70vh] flex items-center justify-center px-5 py-20"
-         style="background-image: url('/assets/images/classy-chic-outfits.webp')">
-  <span class="absolute inset-0 bg-maroon-dark/30"></span>
-  <div appReveal class="relative bg-white px-7 py-10 sm:px-12 sm:py-14 text-center max-w-xl">
-    <blockquote class="font-display text-3xl sm:text-4xl leading-tight text-balance">
-      “Style is a way to say who you are without having to speak.”
-    </blockquote>
-    <p class="mt-4 text-soft">TrendyOutfits Dress Nest</p>
-    <a routerLink="/collections" class="btn-line mt-8">Browse collections</a>
+<!-- Quote beside its photo -->
+<section class="bg-maroon text-white">
+  <div class="grid md:grid-cols-2 items-stretch">
+    <img src="/assets/images/classy-chic-outfits.webp" alt="Woman in a black knit and wide camel trousers" loading="lazy"
+         class="w-full h-[380px] md:h-[600px] object-cover object-[50%_12%]" />
+    <div class="flex items-center px-5 py-14 sm:px-12 lg:px-20">
+      <div class="max-w-lg" appReveal>
+        <blockquote class="font-display text-3xl sm:text-4xl lg:text-5xl leading-tight text-balance">
+          “Style is a way to say who you are without having to speak.”
+        </blockquote>
+        <p class="mt-5 text-white/75">TrendyOutfits Dress Nest</p>
+        <a routerLink="/collections" class="inline-block mt-8 px-7 py-3 bg-white text-maroon font-medium hover:bg-maroon-tint transition-colors">Browse collections</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -121,36 +134,47 @@
   </div>
 </section>
 
-<section class="py-16 lg:py-24">
-  <div class="wrap grid grid-cols-1 md:grid-cols-[minmax(0,340px)_1fr] gap-8 md:gap-14 items-center">
+<!-- Choose an occasion: the photo and the products change with it -->
+<section class="bg-denim-tint">
+  <div class="wrap py-16 lg:py-24 grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-20 items-center">
 
-    <!-- Image Section -->
-    <div appReveal>
-      <img 
-        src="/assets/images/Logo.png" loading="lazy"
-        alt="About Dress Nest Trendy Outfits"
-        class="w-full max-w-[220px] md:max-w-none"
-      />
+    <div class="occasion-photo" appReveal>
+      <!-- All photos lie on top of each other: the new one wipes in over the one before -->
+      <img *ngFor="let o of occasions" [class.on]="o === occasion" [class.before]="o === previousOccasion" [attr.aria-hidden]="o !== occasion || null" [src]="o.image" (error)="o.image = o.fallback" [alt]="'Outfit for ' + o.title.toLowerCase()"
+           loading="lazy" [style.object-position]="o.focus" />
     </div>
 
-    <!-- Text Content -->
-    <div appReveal="120">
-      <h2 class="title-lg mb-6">About Trendy Outfits Dress Nest</h2>
+    <div>
+      <h2 class="title-lg mb-6">What are you dressing for?</h2>
 
-      <p class="text-lg mb-6 leading-relaxed">
-        <strong> Trendy Outfits - Dress Nest</strong> is your go-to destination for timeless style, modern silhouettes, and fashion that speaks for itself. 
-        We believe clothing is more than fabric — it’s self-expression, confidence, and comfort, all stitched into one.
-      </p>
+      <ul class="border-t border-denim/25">
+        <li *ngFor="let o of occasions" class="border-b border-denim/25">
+          <button type="button" class="occasion" [class.on]="o === occasion" [attr.aria-expanded]="o === occasion"
+                  (click)="chooseOccasion(o)">
+            <span class="occasion-title">{{ o.title }}</span>
+          </button>
+          <div class="occasion-text" [class.open]="o === occasion">
+            <p class="overflow-hidden"><span class="block pb-4 text-soft">{{ o.text }}</span></p>
+          </div>
+        </li>
+      </ul>
 
-      <p class="text-base text-soft mb-4">
-        Whether you’re elevating your everyday wardrobe or looking for the perfect piece for that special occasion, we curate collections that reflect authenticity, versatility, and affordable elegance.
-      </p>
+      <!-- Real products of the chosen occasion -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-5 mt-8" *ngIf="occasionProducts.length">
+        <a *ngFor="let p of occasionProducts; let i = index" [routerLink]="['/products', p.product_id]"
+           class="group block animate-panel" [style.animation-delay]="i * 70 + 'ms'" style="animation-fill-mode: backwards">
+          <span class="block aspect-[3/4] overflow-hidden bg-white">
+            <img [src]="api.imageUrl(p.image)" alt="" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/no-image.svg'"
+                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          </span>
+          <span class="block mt-2 leading-snug group-hover:text-maroon transition-colors">{{ p.name }}</span>
+          <span class="block text-soft">{{ p.price | money }}</span>
+        </a>
+      </div>
 
-      <p class="text-base text-soft">
-        Join thousands of fashion-forward customers who trust Dress Nest to deliver not just outfits — but identity.
-      </p>
-      <a routerLink="/about" class="link inline-block mt-6">Read our story</a>
+      <a routerLink="/products" [queryParams]="{ category: occasion.category }" class="btn mt-8">
+        See everything for {{ occasion.title.toLowerCase() }}
+      </a>
     </div>
   </div>
 </section>
-

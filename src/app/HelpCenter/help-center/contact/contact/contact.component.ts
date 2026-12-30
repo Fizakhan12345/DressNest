@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { errorText } from '../../../../core/error-text';
 import { ApiServiceService } from '../../../../authService/api-service.service';
 
 @Component({
@@ -37,8 +38,8 @@ export class ContactComponent {
         this.form = { name: '', email: '', message: '' }; // form reset
         this.sending = false;
       },
-      error: () => {
-        this.errorMsg = 'Failed to send message. Please try again.';
+      error: (err) => {
+        this.errorMsg = errorText(err, 'Failed to send message. Please try again.');
         this.sending = false;
       }
     });

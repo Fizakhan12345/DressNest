@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Observable } from 'rxjs';
+import { errorText } from '../../core/error-text';
 
 @Component({
   standalone: true,
@@ -179,7 +180,7 @@ export class AddProductComponent implements OnInit, OnDestroy {
           this.signOut();
           return;
         }
-        this.error = err.error?.message || 'Could not upload the product. Please try again.';
+        this.error = errorText(err, 'Could not upload the product. Please try again.');
       }
     });
   }

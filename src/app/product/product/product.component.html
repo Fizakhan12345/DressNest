@@ -29,13 +29,13 @@
 </div>
 
 <!-- Loading State -->
-<div *ngIf="loading" class="state-container">
-  <div class="loader">
-    <span class="loader-dot"></span>
-    <span class="loader-dot"></span>
-    <span class="loader-dot"></span>
+<!-- Grey shapes with a moving shine, in the place of the products -->
+<div *ngIf="loading" class="product-grid" role="status" aria-label="Loading products">
+  <div *ngFor="let n of [1,2,3,4,5,6,7,8]" class="skeleton">
+    <div class="shape photo"></div>
+    <div class="shape line"></div>
+    <div class="shape line short"></div>
   </div>
-  <p class="state-text">Loading collection...</p>
 </div>
 
 <!-- Error State -->

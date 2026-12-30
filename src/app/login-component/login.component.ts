@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiServiceService } from '../authService/api-service.service';
 import { ShopService } from '../core/services/shop.service';
+import { errorText } from '../core/error-text';
 
 @Component({
   selector: 'app-login',
@@ -50,7 +51,7 @@ export class LoginComponent {
     },
     error: (err: any) => {
       this.isLoading = false;
-      this.errorMessage = err.error?.message || 'Invalid login credentials';
+      this.errorMessage = errorText(err, 'Invalid login credentials');
     }
   });
 }

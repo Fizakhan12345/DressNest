@@ -29,7 +29,19 @@ body {
     @apply inline-flex items-center justify-center gap-2 px-7 py-3 font-medium text-white bg-maroon
            transition-colors duration-200 hover:bg-maroon-dark active:translate-y-px
            disabled:opacity-60 disabled:hover:bg-maroon;
+    position: relative;
+    overflow: hidden;
   }
+  /* A strip of light crosses the button once when you point at it */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+  .btn:hover:not(:disabled)::after { transform: translateX(110%); transition: transform .7s ease; }
   .btn-line {
     @apply inline-flex items-center justify-center gap-2 px-7 py-3 font-medium text-maroon border border-maroon
            transition-colors duration-200 hover:bg-maroon hover:text-white active:translate-y-px

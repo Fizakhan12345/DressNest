@@ -16,6 +16,7 @@ interface User {
   country: string;
 }
 import { MoneyPipe } from '../../shared/money.pipe';
+import { errorText } from '../../core/error-text';
 
 @Component({
   selector: 'app-profile',
@@ -68,7 +69,7 @@ export class ProfileComponent {
       },
       error: (err) => {
         this.saving = false;
-        this.toast.error(err.error?.message || 'Could not save your profile. Please try again.');
+        this.toast.error(errorText(err, 'Could not save your profile. Please try again.'));
       },
     });
   }

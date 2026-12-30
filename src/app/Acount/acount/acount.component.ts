@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
 import { ToastService } from '../../core/services/toast.service';
+import { errorText } from '../../core/error-text';
 
 @Component({
   selector: 'app-acount',
@@ -42,7 +43,7 @@ export class AcountComponent {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Failed to send OTP';
+        this.errorMessage = errorText(err, 'Failed to send OTP');
       },
     });
   }
@@ -58,7 +59,7 @@ export class AcountComponent {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Invalid OTP';
+        this.errorMessage = errorText(err, 'Invalid OTP');
       },
     });
   }
@@ -88,7 +89,7 @@ export class AcountComponent {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Failed to create account';
+        this.errorMessage = errorText(err, 'Failed to create account');
       },
     });
   }

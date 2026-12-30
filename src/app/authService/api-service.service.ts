@@ -23,6 +23,8 @@ export class ApiServiceService {
 // api-service.service.ts
 
 downloadImage(filename: string): Observable<Blob> {
+  // Photos with a full web address do not go through our backend
+  if (filename.startsWith('http')) return this.http.get(filename, { responseType: 'blob' });
   return this.http.get(`${this.API_URL}/products/download/${filename}`, {
     responseType: 'blob'
   });

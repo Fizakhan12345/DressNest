@@ -3,6 +3,7 @@ import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
+import { CATEGORIES, OCCASIONS, Occasion } from '../../core/config/categories';
 import { Product } from '../../core/services/shop.service';
 import { ToastService } from '../../core/services/toast.service';
 import { RevealDirective } from '../../shared/reveal.directive';
@@ -20,22 +21,29 @@ export class HomeComponent implements OnInit {
   private toast = inject(ToastService);
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** Hero panels. `query` is passed to the products page. */
-  doors = [
-    { title: 'Dresses',      image: '/assets/images/Dresses.jpg',       focus: '50% 25%', query: { q: 'dress' } },
-    { title: 'Jeans & tops', image: '/assets/images/JeansTops.jpg',     focus: '50% 20%', query: { category: 'Western' } },
-    { title: 'Traditionals', image: '/assets/images/traditional.webp',  focus: '45% 15%', query: { category: 'Saree' } },
-  ];
+  /** One card per category, copied because a photo can switch to its fallback */
+  categories = CATEGORIES.map(c => ({ ...c }));
 
   headline = 'Elevate every moment with fashion that speaks elegance.'.split(' ');
 
-  /** Same categories as in the database */
-  band = [
-    { title: 'Western', category: 'Western' }, { title: 'Sarees', category: 'Saree' }, { title: 'Jumpsuits', category: 'Jumpsuit' },
-    { title: 'Lehengas', category: 'Lehenga' }, { title: 'Kurtis', category: 'Kurti' }, { title: 'Accessories', category: 'Accessories' },
-  ];
+  band = CATEGORIES;
 
   products: Product[] = [];
+
+  /** "What are you dressing for?": one chosen occasion, and products of its category */
+  occasions = OCCASIONS.map(o => ({ ...o }));
+  occasion: Occasion = this.occasions[0];
+  previousOccasion?: Occasion;
+  occasionProducts: Product[] = [];
+  private allProducts: Product[] = [];
+
+  chooseOccasion(occasion: Occasion) {
+    if (occasion !== this.occasion) this.previousOccasion = this.occasion;
+    this.occasion = occasion;
+    this.occasionProducts = this.allProducts
+      .filter(p => p.category_name?.toLowerCase() === occasion.category.toLowerCase())
+      .slice(0, 3);
+  }
   newsletterEmail = '';
   subscribing = false;
 
@@ -43,7 +51,17 @@ export class HomeComponent implements OnInit {
     if (!this.isBrowser) return;
     this.api.getProducts().subscribe({
       next: (data: Product[]) => {
-        this.products = [...data].sort((a, b) => b.product_id - a.product_id).slice(0, 4);
+        this.allProducts = data;
+        this.chooseOccasion(this.occasion);
+        const newest = [...data].sort((a, b) => b.product_id - a.product_id);
+        // The newest of each category first, so the row shows variety
+        const seen = new Set<string | undefined>();
+        const [first, rest] = [[] as Product[], [] as Product[]];
+        for (const p of newest) {
+          (seen.has(p.category_name) ? rest : first).push(p);
+          seen.add(p.category_name);
+        }
+        this.products = [...first, ...rest].slice(0, 4);
       },
       error: () => { /* the row stays hidden; the products page explains the problem */ }
     });

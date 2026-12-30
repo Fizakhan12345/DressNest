@@ -6,6 +6,7 @@ import { ApiServiceService } from '../../authService/api-service.service';
 import { Product, ShopService, Variant } from '../../core/services/shop.service';
 import { SizePickerComponent } from '../size-picker/size-picker.component';
 import { FlyToCartService } from '../../core/services/fly-to-cart.service';
+import { errorText } from '../../core/error-text';
 import { ToastService } from '../../core/services/toast.service';
 
 export type { Product } from '../../core/services/shop.service';
@@ -92,7 +93,7 @@ addingToCartId: number | null = null;
       },
       error: (err) => {
         console.error('Failed to fetch products:', err);
-        this.error = 'Failed to load products';
+        this.error = errorText(err, 'Failed to load products');
         this.loading = false;
       }
     });
@@ -113,7 +114,7 @@ getImageUrl(filename: string): string {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = filename;
+      link.download = filename.startsWith('http') ? `${product.name}.jpg` : filename;
       link.click();
       window.URL.revokeObjectURL(url);
       this.downloadingId = null;

@@ -269,6 +269,16 @@ $sale-red:    #c0392b;
   &:disabled { opacity: .6; }
 }
 
+// ── Loading ────────────────────────────────────
+.skeleton .shape {
+  background: linear-gradient(100deg, $off-white 35%, #f8fafc 50%, $off-white 65%) 0 0 / 250% 100%;
+  animation: shine 1.4s linear infinite;
+}
+.skeleton .photo { aspect-ratio: 3 / 4; }
+.skeleton .line { height: 18px; margin-top: 14px; }
+.skeleton .short { width: 40%; }
+@keyframes shine { from { background-position: 120% 0; } to { background-position: -60% 0; } }
+
 // ── States ─────────────────────────────────────
 .state-container {
   display: flex; flex-direction: column;
