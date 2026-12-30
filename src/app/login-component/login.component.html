@@ -1,9 +1,10 @@
-<section class="grid lg:grid-cols-2 min-h-[calc(100vh-110px)]">
-  <!-- Photo side -->
-  <div class="hidden lg:block bg-cover bg-center" style="background-image: url('/assets/images/bg-image.jpg')"></div>
+<!-- The shop photo fills the background, the form sits on top -->
+<section class="relative min-h-[calc(100vh-110px)] flex items-center justify-center bg-cover bg-[position:50%_12%] px-4 py-12"
+         style="background-image: url('/assets/images/bg-image.jpg')">
+  <div class="absolute inset-0 bg-maroon-dark/55"></div>
 
-  <div class="flex items-center justify-center px-5 py-14">
-    <div class="w-full max-w-md">
+  <div class="relative w-full max-w-md bg-white p-6 sm:p-10 animate-panel">
+    <div>
       <h1 class="title-xl">Welcome back</h1>
       <p class="mt-2 mb-8 text-soft">Login to your account</p>
 

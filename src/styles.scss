@@ -56,6 +56,14 @@ body {
   .stepper span   { @apply w-9 text-center tabular-nums; }
 }
 
+/* Scroll reveal, see shared/reveal.directive.ts */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1);
+}
+.reveal.reveal-in { opacity: 1; transform: none; }
+
 @layer utilities {
   @keyframes shopPulse {
     0%, 85%   { opacity: 0; }
@@ -68,6 +76,9 @@ body {
 
   @keyframes panelIn { from { opacity: 0; transform: translateY(10px); } }
   .animate-panel { animation: panelIn .35s cubic-bezier(.2, .7, .2, 1); }
+
+  @keyframes photoIn { from { opacity: 0; transform: scale(1.05); } }
+  .animate-photo { animation: photoIn .5s cubic-bezier(.2, .7, .2, 1); }
 
   @keyframes bump { 40% { transform: scale(1.45); } }
   .animate-bump { animation: bump .4s ease; }

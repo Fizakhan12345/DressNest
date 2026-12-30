@@ -26,28 +26,41 @@
 
   <ng-container *ngIf="product as p">
     <div class="grid md:grid-cols-2 gap-8 lg:gap-16 items-start">
-      <div class="bg-denim-tint aspect-[4/5] overflow-hidden">
-        <img [src]="api.imageUrl(p.image)" [alt]="p.name" class="w-full h-full object-cover"
-             onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+      <div>
+        <div class="bg-denim-tint aspect-[4/5] overflow-hidden">
+          <!-- keyed on the photo, so a new one fades in -->
+          <img *ngFor="let shown of [photo]" [src]="api.imageUrl(shown)" [alt]="p.name" class="w-full h-full object-cover animate-photo"
+               onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+        </div>
+        <div *ngIf="(p.images?.length ?? 0) > 1" class="flex flex-wrap gap-2 mt-3">
+          <button type="button" *ngFor="let img of p.images; let n = index" (click)="photo = img"
+                  [attr.aria-label]="'Show photo ' + (n + 1)" class="border-2 transition-colors"
+                  [ngClass]="photo === img ? 'border-maroon' : 'border-transparent'">
+            <img [src]="api.imageUrl(img)" alt="" class="w-16 h-20 object-cover" />
+          </button>
+        </div>
       </div>
 
       <div class="md:sticky md:top-28">
         <h1 class="title-xl">{{ p.name }}</h1>
         <p class="mt-4 text-2xl">
-          ₹{{ p.price | number:'1.0-0' }}
-          <span *ngIf="p.oldPrice" class="ml-2 text-lg text-soft line-through">₹{{ p.oldPrice | number:'1.0-0' }}</span>
+          {{ p.price | money }}
+          <span *ngIf="p.oldPrice" class="ml-2 text-lg text-soft line-through">{{ p.oldPrice | money }}</span>
         </p>
         <p class="mt-1 text-sm text-soft">Price includes GST</p>
         <p *ngIf="p.description" class="mt-6 leading-relaxed max-w-prose whitespace-pre-line">{{ p.description }}</p>
 
-        <div class="mt-8 flex flex-wrap gap-3">
+        <app-size-picker *ngIf="p.variants?.length" class="block mt-8" [variants]="p.variants!"
+                         [selected]="size?.variant_id ?? null" [error]="sizeError" (pick)="chooseSize($event)" />
+
+        <div class="mt-6 flex flex-wrap gap-3">
           <div class="stepper" role="group" aria-label="Quantity">
             <button type="button" (click)="qty = qty - 1" [disabled]="qty === 1" aria-label="One less">−</button>
             <span>{{ qty }}</span>
-            <button type="button" (click)="qty = qty + 1" aria-label="One more">+</button>
+            <button type="button" (click)="qty = qty + 1" [disabled]="!!size && qty >= size.stock_qty" aria-label="One more">+</button>
           </div>
-          <button type="button" class="btn flex-1 min-w-[180px]" (click)="addToCart(p)" [disabled]="adding">
-            {{ adding ? 'Adding…' : 'Add to Cart' }}
+          <button type="button" class="btn flex-1 min-w-[180px]" (click)="addToCart(p)" [disabled]="adding || !shop.inStock(p).length">
+            {{ !shop.inStock(p).length ? 'Sold out' : adding ? 'Adding…' : 'Add to Cart' }}
           </button>
           <button type="button" class="btn-line w-full sm:w-auto" (click)="shop.toggleWish(p)"
                   [attr.aria-pressed]="shop.isWished(p.product_id)">
@@ -75,14 +88,14 @@
     <section *ngIf="related.length" class="mt-20">
       <h2 class="title-lg mb-8">You may also like</h2>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6">
-        <a *ngFor="let r of related" [routerLink]="['/products', r.product_id]" class="group block">
+        <a *ngFor="let r of related; let i = index" [appReveal]="i * 90" [routerLink]="['/products', r.product_id]" class="group block">
           <span class="block overflow-hidden bg-denim-tint aspect-[3/4]">
             <img [src]="api.imageUrl(r.image)" [alt]="r.name" loading="lazy"
                  onerror="this.onerror=null;this.src='/assets/images/no-image.svg'"
                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
           </span>
           <span class="block mt-3 font-display font-semibold text-xl leading-tight">{{ r.name }}</span>
-          <span class="block mt-1">₹{{ r.price | number:'1.0-0' }}</span>
+          <span class="block mt-1">{{ r.price | money }}</span>
         </a>
       </div>
     </section>

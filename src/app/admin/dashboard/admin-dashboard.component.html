@@ -1,0 +1,74 @@
+<div class="wrap py-10 lg:py-14">
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <h1 class="title-xl mr-auto">Shop admin</h1>
+    <a routerLink="/admin/add-product" class="btn">Add product</a>
+    <button type="button" class="link" (click)="signOut()">Sign out</button>
+  </div>
+
+  <div class="flex gap-6 sm:gap-10 mt-8 border-b border-line" role="tablist">
+    <button type="button" role="tab" class="tab" [class.on]="tab === 'orders'" [attr.aria-selected]="tab === 'orders'" (click)="tab = 'orders'">Orders ({{ orders.length }})</button>
+    <button type="button" role="tab" class="tab" [class.on]="tab === 'products'" [attr.aria-selected]="tab === 'products'" (click)="tab = 'products'">Products ({{ products.length }})</button>
+    <button type="button" role="tab" class="tab" [class.on]="tab === 'messages'" [attr.aria-selected]="tab === 'messages'" (click)="tab = 'messages'">Messages ({{ messages.length }})</button>
+  </div>
+
+  <!-- Orders -->
+  <div *ngIf="tab === 'orders'" class="animate-panel">
+    <p *ngIf="!loading && !orders.length" class="py-12 text-soft">No orders yet. New orders appear here.</p>
+    <article *ngFor="let o of orders" class="py-6 border-b border-line grid md:grid-cols-[1fr_1fr_200px] gap-6">
+      <div>
+        <h2 class="font-medium">Order DN{{ o.order_id }}</h2>
+        <p class="text-sm text-soft">{{ o.created_at | date:'d MMM y, h:mm a' }}</p>
+        <ul class="mt-3 space-y-1">
+          <li *ngFor="let i of o.items">{{ i.name }}{{ i.size ? ' (' + i.size + ')' : '' }} × {{ i.quantity }}</li>
+        </ul>
+        <p class="mt-3 font-medium">{{ o.total | money }} <span class="font-normal text-soft">{{ o.pay_method === 'cod' ? 'Cash on delivery' : '' }}{{ o.ship_method === 'xprs' ? ', express' : '' }}</span></p>
+      </div>
+      <address class="not-italic">
+        {{ o.name || 'No address' }}<br />
+        <ng-container *ngIf="o.address1">
+          {{ o.address1 }}<br />
+          <ng-container *ngIf="o.address2">{{ o.address2 }}<br /></ng-container>
+          {{ o.city }}, {{ o.state }} {{ o.pincode }}<br />{{ o.country }}<br />
+        </ng-container>
+        <a *ngIf="o.phone" class="link" [href]="'tel:' + o.phone">{{ o.phone }}</a><br />
+        <a class="link break-all" [href]="'mailto:' + o.email">{{ o.email }}</a>
+      </address>
+      <label class="text-sm text-soft">Status
+        <select #sel class="input mt-1 text-base" [value]="o.status" [disabled]="o.status === 'cancelled'" (change)="setStatus(o, sel)">
+          <option *ngFor="let s of statuses" [value]="s.value" [selected]="s.value === o.status">{{ s.label }}</option>
+        </select>
+      </label>
+    </article>
+  </div>
+
+  <!-- Products -->
+  <div *ngIf="tab === 'products'" class="animate-panel">
+    <p *ngIf="!products.length" class="py-12 text-soft">No products yet. Add your first one.</p>
+    <article *ngFor="let p of products" class="py-5 border-b border-line flex flex-wrap items-center gap-5">
+      <img [src]="api.imageUrl(p.image)" alt="" class="w-14 h-[72px] object-cover bg-denim-tint" onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
+      <div class="flex-1 min-w-[160px]">
+        <h2 class="font-medium">{{ p.name }}</h2>
+        <p class="text-sm text-soft">{{ p.category_name }}, {{ p.price | money }}, {{ p.images?.length || 0 }} {{ p.images?.length === 1 ? 'photo' : 'photos' }}</p>
+        <p *ngIf="!p.variants?.length" class="field-error">No quantity yet, so nobody can buy it</p>
+      </div>
+      <form class="flex flex-wrap items-end gap-2" (ngSubmit)="saveStock(p)">
+        <label *ngFor="let s of p.sizes" class="text-center text-sm">{{ s.size || 'Quantity' }}
+          <input type="number" min="0" step="1" [(ngModel)]="s.stock" [name]="'stock_' + (s.size || 'single')" class="input mt-1 !w-16 px-2 py-2 text-center" />
+        </label>
+        <button type="submit" class="btn-line px-4 py-2">Save stock</button>
+      </form>
+      <a [routerLink]="['/admin/products', p.product_id]" class="link text-sm" [attr.aria-label]="'Edit ' + p.name">Edit</a>
+      <button type="button" class="link text-sm" (click)="deleteProduct(p)" [attr.aria-label]="'Delete ' + p.name">Delete</button>
+    </article>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="tab === 'messages'" class="animate-panel">
+    <p *ngIf="!messages.length" class="py-12 text-soft">No messages yet. Contact form messages appear here.</p>
+    <article *ngFor="let m of messages" class="py-5 border-b border-line">
+      <h2 class="font-medium">{{ m.name }} <a class="link font-normal" [href]="'mailto:' + m.email">{{ m.email }}</a></h2>
+      <p class="text-sm text-soft">{{ m.created_at | date:'d MMM y, h:mm a' }}</p>
+      <p class="mt-2 max-w-prose whitespace-pre-line">{{ m.message }}</p>
+    </article>
+  </div>
+</div>

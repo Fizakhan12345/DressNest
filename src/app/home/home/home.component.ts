@@ -5,11 +5,13 @@ import { RouterLink } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
 import { Product } from '../../core/services/shop.service';
 import { ToastService } from '../../core/services/toast.service';
+import { RevealDirective } from '../../shared/reveal.directive';
+import { MoneyPipe } from '../../shared/money.pipe';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, RevealDirective, MoneyPipe, FormsModule, RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
@@ -23,6 +25,14 @@ export class HomeComponent implements OnInit {
     { title: 'Dresses',      image: '/assets/images/Dresses.jpg',       focus: '50% 25%', query: { q: 'dress' } },
     { title: 'Jeans & tops', image: '/assets/images/JeansTops.jpg',     focus: '50% 20%', query: { category: 'Western' } },
     { title: 'Traditionals', image: '/assets/images/traditional.webp',  focus: '45% 15%', query: { category: 'Saree' } },
+  ];
+
+  headline = 'Elevate every moment with fashion that speaks elegance.'.split(' ');
+
+  /** Same categories as in the database */
+  band = [
+    { title: 'Western', category: 'Western' }, { title: 'Sarees', category: 'Saree' }, { title: 'Jumpsuits', category: 'Jumpsuit' },
+    { title: 'Lehengas', category: 'Lehenga' }, { title: 'Kurtis', category: 'Kurti' }, { title: 'Accessories', category: 'Accessories' },
   ];
 
   products: Product[] = [];

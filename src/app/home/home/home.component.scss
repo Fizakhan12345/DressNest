@@ -1,21 +1,84 @@
 :host { display: block; }
 
-/* ── Hero: wardrobe doors ─────────────────────── */
+/* ── Hero ─────────────────────────────────────── */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(340px, 34%) 1fr;
-  height: clamp(520px, calc(100vh - 110px), 820px);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: calc(100vh - 110px);
+  height: calc(100svh - 110px);
+  min-height: 520px;
+  max-height: 900px;
+  overflow: hidden;
+  color: #fff;
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 12%;
+  animation: settle 2.4s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+/* Dark only behind the words, so the outfits stay visible */
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(43, 13, 18, .92) 0%, rgba(43, 13, 18, .72) 34%, rgba(43, 13, 18, .08) 74%, rgba(43, 13, 18, .18) 100%);
 }
 
 .hero-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 2rem clamp(1.25rem, 3vw, 3.5rem);
+  position: relative;
+  padding-bottom: clamp(2.5rem, 7vh, 5rem);
 }
 
-.doors { display: flex; min-width: 0; overflow: hidden; }
+/* The photo settles into place once, when the page opens */
+@keyframes settle { from { transform: scale(1.12); } }
+@keyframes rise   { from { opacity: 0; transform: translateY(24px); } }
+
+/* Headline: the outer box hides the word until it has risen */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: .16em;
+  margin-bottom: -.16em;
+
+  > span {
+    display: inline-block;
+    animation: wordUp .9s cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+}
+@keyframes wordUp { from { transform: translateY(115%); } }
+.hero-links { animation: rise .8s 1s cubic-bezier(.2, .7, .2, 1) backwards; }
+
+/* ── Moving band ──────────────────────────────── */
+.band {
+  overflow: hidden;
+  background: #5c1a22;
+  color: #fff;
+}
+.band-track {
+  display: flex;
+  width: max-content;
+  animation: band 32s linear infinite;
+
+  ul { display: flex; flex: none; min-width: 100vw; justify-content: space-around; }
+  a {
+    display: block;
+    padding: 1.1rem 2.2rem;
+    font: 500 1.9rem/1 'Cormorant Garamond', Georgia, serif;
+    transition: color .2s;
+    &:hover { color: #e2b97f; }
+  }
+}
+.band:hover .band-track,
+.band:focus-within .band-track { animation-play-state: paused; }
+@keyframes band { to { transform: translateX(-50%); } }
+
+/* ── Wardrobe doors ───────────────────────────── */
+.doors { display: flex; height: 640px; overflow: hidden; }
 
 .door {
   position: relative;
@@ -23,8 +86,6 @@
   min-width: 0;
   overflow: hidden;
   transition: flex-grow .7s cubic-bezier(.2, .7, .2, 1);
-  animation: doorOpen .9s cubic-bezier(.2, .7, .2, 1) backwards;
-  animation-delay: calc(var(--i) * 110ms);
 
   img {
     width: 100%;
@@ -53,14 +114,8 @@
 }
 .door:focus-visible { flex-grow: 1.9; }
 
-@keyframes doorOpen {
-  from { clip-path: inset(0 100% 0 0); }
-  to   { clip-path: inset(0 0 0 0); }
-}
-
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; height: auto; }
-  .hero-copy { padding-block: 2.5rem; }
+  .hero-photo { background-position: 44% 0; }
   .doors { height: 58vh; min-height: 340px; }
   .door-name { padding: 4rem .75rem .9rem; font-size: 1.3rem; }
 }

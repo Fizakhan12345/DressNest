@@ -3,10 +3,10 @@
   <div class="product-card">
 
     <div class="flex items-start justify-between gap-4">
-      <h1 class="title-lg">Add new product</h1>
-      <button type="button" class="link text-sm mt-2 whitespace-nowrap" (click)="signOut()">Sign out</button>
+      <h1 class="title-lg">{{ productId ? 'Edit product' : 'Add new product' }}</h1>
+      <a routerLink="/admin" [queryParams]="{ tab: 'products' }" class="link text-sm mt-2 whitespace-nowrap">Back to admin</a>
     </div>
-    <p class="mt-1 mb-8 text-soft">Upload product details to DressNest Store</p>
+    <p class="mt-1 mb-8 text-soft">{{ productId ? 'Changes show in the shop as soon as you save' : 'Upload product details to DressNest Store' }}</p>
 
     <form #f="ngForm" (ngSubmit)="submit(f)" class="space-y-5" novalidate>
 
@@ -30,9 +30,7 @@
           <label class="label" for="category_id">Category</label>
           <select id="category_id" [(ngModel)]="category_id" name="category_id" #c="ngModel" required class="input">
             <option value="" disabled>Select Category</option>
-            <option value="1">Western</option>
-            <option value="2">Saree</option>
-            <option value="3">Jumpsuit</option>
+            <option *ngFor="let c of categories" [value]="c.category_id">{{ c.name }}</option>
           </select>
           <p class="field-error" *ngIf="c.invalid && c.touched">Choose a category</p>
         </div>
@@ -44,21 +42,61 @@
         <textarea id="description" [(ngModel)]="description" name="description" rows="4" class="input"></textarea>
       </div>
 
-      <!-- Image Upload -->
-      <div>
-        <label class="drop">
-          {{ images.length ? images.length + (images.length === 1 ? ' image' : ' images') + ' selected. Choose again to replace.' : 'Choose product images' }}
-          <input #file type="file" accept="image/*" (change)="onFileChange($event)" multiple class="sr-only">
-        </label>
-        <div *ngIf="previews.length" class="flex flex-wrap gap-3 mt-3">
-          <img *ngFor="let src of previews" [src]="src" alt="" class="w-16 h-20 object-cover animate-panel" />
+      <!-- Quantity -->
+      <fieldset>
+        <legend class="label">Quantity</legend>
+        <div class="grid grid-cols-2 border border-line">
+          <label class="mode" [class.on]="quantityMode === 'sizes'">
+            <input type="radio" class="sr-only" name="quantityMode" value="sizes" [(ngModel)]="quantityMode" /> Different sizes
+          </label>
+          <label class="mode" [class.on]="quantityMode === 'single'">
+            <input type="radio" class="sr-only" name="quantityMode" value="single" [(ngModel)]="quantityMode" /> No sizes
+          </label>
         </div>
+
+        <div *ngIf="quantityMode === 'sizes'" class="grid grid-cols-5 gap-2 mt-3 animate-panel">
+          <label *ngFor="let s of sizes" class="text-center text-sm">
+            {{ s.size }}
+            <input type="number" min="0" step="1" [(ngModel)]="s.stock" [name]="'stock_' + s.size" class="input mt-1 px-1 text-center" />
+          </label>
+        </div>
+        <label *ngIf="quantityMode === 'single'" class="block mt-3 text-sm animate-panel">
+          How many pieces do you have?
+          <input type="number" min="0" step="1" [(ngModel)]="quantity" name="quantity" class="input mt-1" />
+        </label>
+        <p class="mt-2 text-sm text-soft">
+          {{ stock.length ? 'Total: ' + totalStock + (totalStock === 1 ? ' piece' : ' pieces') : quantityMode === 'sizes' ? "Leave a size empty if you don't have it" : 'For sarees, bags and other items without sizes' }}
+        </p>
+      </fieldset>
+
+      <!-- Photos -->
+      <div>
+        <p class="label">Photos ({{ photoCount }} of {{ maxPhotos }})</p>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+          <figure *ngFor="let name of savedPhotos; let n = index" class="photo">
+            <img [src]="api.imageUrl(name)" alt="" />
+            <figcaption *ngIf="n === 0">Cover</figcaption>
+            <button type="button" (click)="removeSavedPhoto(name)" [attr.aria-label]="'Remove photo ' + (n + 1)">✕</button>
+          </figure>
+          <figure *ngFor="let src of previews; let n = index" class="photo animate-panel">
+            <img [src]="src" alt="" />
+            <figcaption *ngIf="n === 0 && !savedPhotos.length">Cover</figcaption>
+            <button type="button" (click)="removeNewPhoto(n)" [attr.aria-label]="'Remove photo ' + (savedPhotos.length + n + 1)">✕</button>
+          </figure>
+          <label *ngIf="photoCount < maxPhotos" class="drop" [class.over]="dragging" [class.wide]="!photoCount"
+                 (dragover)="$event.preventDefault(); dragging = true" (dragleave)="dragging = false" (drop)="onDrop($event)">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5m0 0L8 9m4-4 4 4M4 15v4h16v-4"/></svg>
+            <span>{{ photoCount ? 'Add more' : 'Choose photos or drop them here' }}</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" (change)="onFileChange($event)" multiple class="sr-only">
+          </label>
+        </div>
+        <p *ngIf="photoCount" class="mt-2 text-sm text-soft">The cover is the photo shoppers see first.</p>
       </div>
 
       <p class="alert-error animate-panel" role="alert" *ngIf="error">{{ error }}</p>
 
       <!-- Button -->
-      <button type="submit" class="btn w-full" [disabled]="saving">{{ saving ? 'Uploading…' : 'Upload Product' }}</button>
+      <button type="submit" class="btn w-full" [disabled]="saving || loading">{{ saving ? 'Saving…' : productId ? 'Save changes' : 'Upload Product' }}</button>
 
     </form>
 

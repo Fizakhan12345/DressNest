@@ -78,7 +78,7 @@
       </ng-container>
     </div>
 
-    <a routerLink="/cart" class="icon-btn" [attr.aria-label]="'Cart, ' + cartCount + ' items'">
+    <a routerLink="/cart" class="icon-btn cart-icon" [attr.aria-label]="'Cart, ' + cartCount + ' items'">
       <svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
       <!-- keyed on the number, so it re-animates whenever the count changes -->
       <ng-container *ngFor="let n of [cartCount]">

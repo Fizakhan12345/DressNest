@@ -3,7 +3,7 @@
   <div class="flex items-center gap-5">
     <span class="grid place-items-center w-16 h-16 rounded-full bg-maroon text-white font-display text-3xl" aria-hidden="true">{{ initial }}</span>
     <div class="min-w-0">
-      <h1 class="title-lg truncate">{{ user.name || 'My profile' }}</h1>
+      <h1 class="title-lg truncate">{{ (user.first_name + ' ' + user.last_name).trim() || 'My profile' }}</h1>
       <p class="text-soft truncate">{{ user.email }}</p>
     </div>
     <button type="button" class="link ml-auto shrink-0" (click)="signOut()">Sign out</button>
@@ -19,14 +19,18 @@
   <form *ngIf="tab === 'details'" (ngSubmit)="saveProfile()" class="max-w-3xl pt-8 space-y-5 animate-panel">
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <label class="label" for="name">Full name</label>
-          <input id="name" [(ngModel)]="user.name" name="name" autocomplete="name" class="input" />
+          <label class="label" for="first_name">First name</label>
+          <input id="first_name" [(ngModel)]="user.first_name" name="first_name" autocomplete="given-name" class="input" />
         </div>
         <div>
-          <label class="label" for="email">Email</label>
-          <input id="email" [(ngModel)]="user.email" name="email" type="email" autocomplete="email" class="input" />
+          <label class="label" for="last_name">Last name</label>
+          <input id="last_name" [(ngModel)]="user.last_name" name="last_name" autocomplete="family-name" class="input" />
         </div>
       </div>
+        <div>
+          <label class="label" for="email">Email (your login)</label>
+          <input id="email" [(ngModel)]="user.email" name="email" type="email" readonly class="input bg-denim-tint" />
+        </div>
         <div>
           <label class="label" for="phone">Phone</label>
           <input id="phone" [(ngModel)]="user.phone" name="phone" type="tel" autocomplete="tel" class="input" />
@@ -49,7 +53,7 @@
           <input id="country" [(ngModel)]="user.country" name="country" class="input" />
         </div>
       </div>
-    <button type="submit" class="btn">Save changes</button>
+    <button type="submit" class="btn" [disabled]="saving">{{ saving ? 'Saving…' : 'Save changes' }}</button>
   </form>
 
   <!-- ─── Orders ─── -->
@@ -60,17 +64,17 @@
     </div>
     <article *ngFor="let o of shop.orders()" class="py-6 border-b border-line">
       <div class="flex flex-wrap justify-between gap-2">
-        <h2 class="font-medium">Order {{ o.id }}</h2>
-        <span class="px-3 py-0.5 text-sm bg-maroon-tint text-maroon">{{ o.status }}</span>
+        <h2 class="font-medium">Order DN{{ o.order_id }}</h2>
+        <span class="px-3 py-0.5 text-sm bg-maroon-tint text-maroon">{{ statusText[o.status] }}</span>
       </div>
-      <p class="text-sm text-soft">{{ o.placedAt | date:'d MMMM y' }}</p>
+      <p class="text-sm text-soft">{{ o.created_at | date:'d MMMM y' }}</p>
       <div class="flex gap-3 mt-4">
-        <img *ngFor="let i of o.items" [src]="api.imageUrl(i.image)" [alt]="i.title" [title]="i.title"
+        <img *ngFor="let i of o.items" [src]="api.imageUrl(i.image)" [alt]="i.name" [title]="i.name"
              class="w-16 h-20 object-cover bg-denim-tint" onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
       </div>
       <div class="flex justify-between mt-4">
-        <span class="font-medium">₹{{ o.total | number:'1.0-2' }}</span>
-        <a routerLink="/help/track-order" [queryParams]="{ order: o.id }" class="link">Track order</a>
+        <span class="font-medium">{{ o.total | money }}</span>
+        <a routerLink="/help/track-order" [queryParams]="{ order: 'DN' + o.order_id }" class="link">Track order</a>
       </div>
     </article>
   </div>
@@ -89,7 +93,7 @@
                onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
         </a>
         <h2 class="mt-3 font-display font-semibold text-xl leading-tight">{{ p.name }}</h2>
-        <p class="mt-1">₹{{ p.price | number:'1.0-0' }}</p>
+        <p class="mt-1">{{ p.price | money }}</p>
         <button type="button" class="link text-sm mt-2" (click)="shop.toggleWish(p)">Remove</button>
       </article>
     </div>

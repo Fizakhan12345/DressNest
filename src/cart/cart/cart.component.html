@@ -2,9 +2,12 @@
   <h1 class="title-xl mb-8">Shopping cart</h1>
 
   <!-- Empty -->
-  <div *ngIf="cart.length === 0" class="py-16 px-6 text-center bg-denim-tint">
+  <div *ngIf="!shop.cartLoading() && cart.length === 0" class="py-16 px-6 text-center bg-denim-tint">
     <p class="title-md">Your cart is empty</p>
-    <p class="mt-2 text-soft">Pieces you add will wait for you here.</p>
+    <p class="mt-2 text-soft">
+      Pieces you add will wait for you here.
+      <ng-container *ngIf="!shop.user()"><a routerLink="/login" class="link">Login</a> to see your saved cart.</ng-container>
+    </p>
     <a routerLink="/products" class="btn mt-6">Shop all products</a>
   </div>
 
@@ -12,7 +15,7 @@
     <!-- Items -->
     <ul class="border-t border-line">
       <li *ngFor="let item of cart; trackBy: trackById" class="flex gap-4 sm:gap-6 py-6 border-b border-line">
-        <a [routerLink]="['/products', item.id]" class="shrink-0">
+        <a [routerLink]="['/products', item.productId]" class="shrink-0">
           <img [src]="api.imageUrl(item.image)" [alt]="item.title" class="w-24 h-32 object-cover bg-denim-tint"
                onerror="this.onerror=null;this.src='/assets/images/no-image.svg'" />
         </a>
@@ -20,20 +23,24 @@
         <div class="flex-1 min-w-0 flex flex-col">
           <div class="flex justify-between gap-4">
             <div>
-              <a [routerLink]="['/products', item.id]" class="title-md hover:text-maroon">{{ item.title }}</a>
+              <a [routerLink]="['/products', item.productId]" class="title-md hover:text-maroon">{{ item.title }}</a>
               <p class="text-sm text-soft" *ngIf="item.size">Size: {{ item.size }}</p>
-              <p class="mt-1 text-sm text-soft">₹{{ item.price | number:'1.0-2' }} each</p>
+              <p class="mt-1 text-sm text-soft">{{ item.price | money }} each</p>
             </div>
-            <p class="font-medium whitespace-nowrap">₹{{ (item.price * item.qty) | number:'1.0-2' }}</p>
+            <p class="font-medium whitespace-nowrap">{{ (item.price * item.qty) | money }}</p>
           </div>
+
+          <p *ngIf="item.qty > item.stock" class="field-error">
+            {{ item.stock ? 'Only ' + item.stock + ' left. Lower the quantity to check out.' : 'Sold out. Remove it to check out.' }}
+          </p>
 
           <div class="mt-auto pt-4 flex items-center justify-between">
             <div class="stepper" role="group" [attr.aria-label]="'Quantity of ' + item.title">
-              <button type="button" (click)="changeQty(item,-1)" [disabled]="item.qty === 1" aria-label="One less">−</button>
+              <button type="button" (click)="changeQty(item,-1)" [disabled]="busy || item.qty === 1" aria-label="One less">−</button>
               <span>{{ item.qty }}</span>
-              <button type="button" (click)="changeQty(item,1)" aria-label="One more">+</button>
+              <button type="button" (click)="changeQty(item,1)" [disabled]="busy || item.qty >= item.stock" aria-label="One more">+</button>
             </div>
-            <button type="button" (click)="removeItem(item.id)" class="link text-sm" [attr.aria-label]="'Remove ' + item.title">Remove</button>
+            <button type="button" (click)="removeItem(item.id)" [disabled]="busy" class="link text-sm" [attr.aria-label]="'Remove ' + item.title">Remove</button>
           </div>
         </div>
       </li>
@@ -44,7 +51,7 @@
       <h2 class="title-md mb-4">Cart totals</h2>
       <div class="flex justify-between py-2">
         <span>Subtotal</span>
-        <span>₹{{ total | number:'1.0-2' }}</span>
+        <span>{{ total | money }}</span>
       </div>
       <div class="flex justify-between py-2 text-soft">
         <span>Shipping</span>
@@ -52,7 +59,7 @@
       </div>
       <div class="flex justify-between mt-2 pt-4 border-t border-denim/20 text-lg font-medium">
         <span>Total</span>
-        <span>₹{{ total | number:'1.0-2' }}</span>
+        <span>{{ total | money }}</span>
       </div>
       <a routerLink="/check-out" class="btn w-full mt-6">Proceed to Checkout</a>
       <a routerLink="/products" class="link block text-center text-sm mt-4">Continue shopping</a>

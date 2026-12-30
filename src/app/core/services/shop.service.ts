@@ -1,7 +1,14 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, tap } from 'rxjs';
+import { Observable, of, switchMap, tap } from 'rxjs';
 import { ApiServiceService } from '../../authService/api-service.service';
+
+export interface Variant {
+  variant_id: number;
+  size: string | null;
+  color?: string | null;
+  stock_qty: number;
+}
 
 export interface Product {
   product_id: number;
@@ -12,15 +19,19 @@ export interface Product {
   badge?: string;
   description?: string;
   category_name?: string;
+  images?: string[];
+  variants?: Variant[];
 }
 
 export interface CartItem {
-  id: number;
+  id: number;           // variant_id: one size of one product
+  productId: number;
   title: string;
   image: string;
-  price: number;   // unit price
+  price: number;        // unit price
   qty: number;
   size?: string;
+  stock: number;
 }
 
 export interface Address {
@@ -29,25 +40,19 @@ export interface Address {
 }
 
 export interface Order {
-  id: string;
-  userId: string;
-  placedAt: string;
-  status: string;
-  items: CartItem[];
-  subtotal: number;
-  shipping: number;
+  order_id: number;
+  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
   total: number;
-  shipMethod: string;
-  payMethod: string;
-  address: Address;
+  shipping_fee: number;
+  created_at: string;
+  items: { product_id: number; name: string; image: string; size: string | null; price: number; quantity: number }[];
 }
 
-/**
- * Signed-in user, cart, wishlist and orders, shared by every page.
- *
- * Adding to the cart goes through the existing POST /cart/add endpoint. Everything else is kept
- * in this browser's localStorage, one set per user, because the frontend has no endpoint for it yet.
- */
+export const STATUS_TEXT: Record<Order['status'], string> = {
+  pending: 'Placed', paid: 'Paid', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled',
+};
+
+/** Signed-in user, cart, wishlist and orders, shared by every page. Everything is saved on the backend. */
 @Injectable({ providedIn: 'root' })
 export class ShopService {
   private api = inject(ApiServiceService);
@@ -55,32 +60,40 @@ export class ShopService {
 
   readonly user = signal<any>(null);
   readonly cart = signal<CartItem[]>([]);
+  readonly cartLoading = signal(true);
   readonly wishlist = signal<Product[]>([]);
-  private allOrders = signal<Order[]>([]);
+  readonly orders = signal<Order[]>([]);
 
   readonly cartCount = computed(() => this.cart().reduce((n, i) => n + i.qty, 0));
   readonly cartTotal = computed(() => this.cart().reduce((sum, i) => sum + i.price * i.qty, 0));
-  readonly orders = computed(() => {
-    const owner = this.owner();
-    return this.allOrders().filter(o => o.userId === owner);
-  });
-  private readonly owner = computed(() => String(this.user()?.user_id ?? 'guest'));
 
-  /** Read the saved state. Called on start-up and again after signing in or out. */
+  /** Called on start-up and again after signing in or out */
   load() {
     this.user.set(this.read<any>('user', null));
-    this.cart.set(this.read(`cart_${this.owner()}`, []));
-    this.wishlist.set(this.read(`wishlist_${this.owner()}`, []));
-    this.allOrders.set(this.read('orders', []));
+    this.cart.set([]);
+    this.orders.set([]);
+    if (!this.user()) {
+      this.cartLoading.set(false);
+      this.wishlist.set(this.read('wishlist_guest', []));
+      return;
+    }
+    this.cartLoading.set(true);
+    this.api.getCart().subscribe({
+      next: rows => { this.setCart(rows); this.cartLoading.set(false); },
+      error: () => this.cartLoading.set(false),
+    });
+    this.api.getWishlist().subscribe({ next: list => this.wishlist.set(list), error: () => {} });
   }
 
-  /** After signing in: keep whatever was saved to the wishlist as a guest. */
+  /** After signing in: move what was saved to the wishlist as a guest into the account */
   signedIn() {
     const guest = this.read<Product[]>('wishlist_guest', []);
-    this.load();
-    const missing = guest.filter(g => !this.wishlist().some(w => w.product_id === g.product_id));
-    if (missing.length) this.saveWishlist([...this.wishlist(), ...missing]);
     if (this.isBrowser) localStorage.removeItem('wishlist_guest');
+    this.load();
+    guest.forEach(p => this.api.addToWishlist(p.product_id).subscribe({
+      next: () => { if (!this.isWished(p.product_id)) this.wishlist.update(list => [...list, p]); },
+      error: () => {},
+    }));
   }
 
   signOut() {
@@ -90,25 +103,32 @@ export class ShopService {
     this.load();
   }
 
+  // ── Sizes ────────────────────────────────────
+  inStock(product: Product): Variant[] {
+    return (product.variants ?? []).filter(v => v.stock_qty > 0);
+  }
+
   // ── Cart ─────────────────────────────────────
-  addToCart(product: Product, qty = 1): Observable<any> {
-    return this.api.addToCart(this.user().user_id, product.product_id, qty).pipe(
-      tap(() => {
-        const cart = this.cart();
-        const found = cart.some(i => i.id === product.product_id);
-        this.saveCart(found
-          ? cart.map(i => i.id === product.product_id ? { ...i, qty: i.qty + qty } : i)
-          : [...cart, {
-              id: product.product_id, title: product.name, image: product.image,
-              price: Number(product.price), qty,
-            }]);
-      })
+  addToCart(variantId: number, qty = 1): Observable<any> {
+    return this.api.addToCart(this.user().user_id, variantId, qty).pipe(
+      switchMap(() => this.api.getCart()),
+      tap(rows => this.setCart(rows)),
     );
   }
 
-  saveCart(cart: CartItem[]) {
-    this.cart.set(cart);
-    this.write(`cart_${this.owner()}`, cart);
+  changeQty(variantId: number, qty: number): Observable<any> {
+    return this.api.updateCartItem(variantId, qty).pipe(tap(rows => this.setCart(rows)));
+  }
+
+  removeFromCart(variantId: number): Observable<any> {
+    return this.api.removeCartItem(variantId).pipe(tap(rows => this.setCart(rows)));
+  }
+
+  private setCart(rows: any[]) {
+    this.cart.set(rows.map(r => ({
+      id: r.variant_id, productId: r.product_id, title: r.name, image: r.image,
+      price: Number(r.price), qty: r.quantity, size: r.size ?? undefined, stock: r.stock_qty,
+    })));
   }
 
   // ── Wishlist ─────────────────────────────────
@@ -117,50 +137,37 @@ export class ShopService {
   }
 
   toggleWish(product: Product) {
-    this.saveWishlist(this.isWished(product.product_id)
-      ? this.wishlist().filter(p => p.product_id !== product.product_id)
-      : [...this.wishlist(), product]);
-  }
+    const before = this.wishlist();
+    const wished = this.isWished(product.product_id);
+    const { variants, images, ...saved } = product;
+    // Show it at once, and go back if the server refuses
+    this.wishlist.set(wished ? before.filter(p => p.product_id !== product.product_id) : [...before, saved]);
 
-  private saveWishlist(list: Product[]) {
-    this.wishlist.set(list);
-    this.write(`wishlist_${this.owner()}`, list);
+    if (!this.user()) {
+      try { localStorage.setItem('wishlist_guest', JSON.stringify(this.wishlist())); } catch { /* storage blocked */ }
+      return;
+    }
+    const call = wished ? this.api.removeFromWishlist(product.product_id) : this.api.addToWishlist(product.product_id);
+    call.subscribe({ error: () => this.wishlist.set(before) });
   }
 
   // ── Orders ───────────────────────────────────
-  // TODO: send the order to the backend here once an orders endpoint exists.
-  placeOrder(details: Pick<Order, 'shipping' | 'shipMethod' | 'payMethod' | 'address'>): Order {
-    const order: Order = {
-      ...details,
-      id: 'DN' + Date.now().toString(36).toUpperCase(),
-      userId: this.owner(),
-      placedAt: new Date().toISOString(),
-      status: 'Placed',
-      items: this.cart(),
-      subtotal: this.cartTotal(),
-      total: this.cartTotal() + details.shipping,
-    };
-    this.allOrders.update(list => [order, ...list]);
-    this.write('orders', this.allOrders());
-    this.saveCart([]);
-    return order;
+  placeOrder(details: { address: Address; ship_method: string; pay_method: string }): Observable<any> {
+    return this.api.placeOrder(details).pipe(tap(() => this.cart.set([])));
   }
 
-  findOrder(orderNumber: string, emailOrPhone: string): Order | undefined {
-    const digits = (s: string) => s.replace(/\D/g, '').slice(-10);
-    const id = orderNumber.trim().toUpperCase().replace(/^#/, '');
-    const contact = emailOrPhone.trim().toLowerCase();
-    return this.allOrders().find(o => o.id === id && (
-      o.address.email.trim().toLowerCase() === contact ||
-      (digits(contact).length === 10 && digits(o.address.phone) === digits(contact))
-    ));
+  loadOrders(): Observable<Order[]> {
+    return (this.user() ? this.api.getOrders() : of([])).pipe(tap(list => this.orders.set(list)));
   }
 
-  // ── Profile details ──────────────────────────
-  readProfile() { return this.read<any>(`profile_${this.owner()}`, {}); }
-  saveProfile(profile: any) { this.write(`profile_${this.owner()}`, profile); }
+  // ── Profile ──────────────────────────────────
+  saveProfile(profile: any): Observable<any> {
+    return this.api.updateProfile(profile).pipe(tap(user => {
+      localStorage.setItem('user', JSON.stringify(user));
+      this.user.set(user);
+    }));
+  }
 
-  // ── Storage helpers (safe during server rendering) ──
   private read<T>(key: string, fallback: T): T {
     if (!this.isBrowser) return fallback;
     try {
@@ -168,10 +175,5 @@ export class ShopService {
     } catch {
       return fallback;
     }
-  }
-
-  private write(key: string, value: unknown) {
-    if (!this.isBrowser) return;
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full or blocked */ }
   }
 }

@@ -1,6 +1,6 @@
 # TrendyOutfits Dress Nest: storefront
 
-Angular 17 shop: products, search and filters, cart, wishlist, checkout, order tracking, profile, help pages and an admin form for adding products.
+Angular 17 shop, used together with the dressnestbackend project: products, search and filters, cart, wishlist, checkout, order tracking, profile, help pages and an admin form for adding products.
 
 ## Setup
 
@@ -8,9 +8,12 @@ Angular 17 shop: products, search and filters, cart, wishlist, checkout, order t
 2. Start the backend on port 5000, or change `apiUrl` in `src/app/core/config/environment.ts`
 3. `npm start`, then open `http://localhost:4200/`
 
-## What is still kept in the browser
+## Pages
 
-Orders, wishlist, profile edits and cart quantity changes are saved in localStorage, because the frontend has no endpoints for them yet. The places to connect them are marked `TODO` in `src/app/core/services/shop.service.ts`, the profile page and the track order page. Set `demoCheckout` to `false` only after orders reach the backend and a payment gateway is connected.
+- Shop: `/`, `/products`, `/collections`, `/cart`, `/check-out`, `/profile`, `/help/track-order`
+- Owner: `/admin` shows orders, stock per size and contact messages
+
+Payment is cash on delivery. Card and UPI are shown as "Coming soon" until a payment gateway is connected to the backend.
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
 

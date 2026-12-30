@@ -4,7 +4,7 @@
 
   <!-- The first collection is large, the other two stack beside it -->
   <div class="grid gap-4 md:grid-cols-2 md:grid-rows-2 md:h-[860px]">
-    <a *ngFor="let c of collections; let first = first"
+    <a *ngFor="let c of collections; let first = first; let i = index" [appReveal]="i * 110"
        routerLink="/products" [queryParams]="{ category: c.category }"
        class="group relative block overflow-hidden h-[420px] md:h-auto" [class.md:row-span-2]="first">
       <img [src]="c.image" alt=""

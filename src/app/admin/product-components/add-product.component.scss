@@ -25,15 +25,24 @@
   background: #fff;
 }
 
-/* Upload box */
+/* Sizes or one quantity */
+.mode {
+  @apply py-2.5 text-center cursor-pointer transition-colors;
+  &.on { @apply bg-maroon text-white; }
+  &:focus-within { outline: 2px solid #4f7297; outline-offset: 2px; }
+}
+
+/* Photos */
+.photo {
+  @apply relative aspect-[3/4] bg-denim-tint overflow-hidden;
+  img { @apply w-full h-full object-cover; }
+  figcaption { @apply absolute left-0 bottom-0 px-2 py-0.5 text-sm bg-maroon text-white; }
+  button { @apply absolute top-1 right-1 w-9 h-9 rounded-full bg-white text-maroon hover:bg-maroon hover:text-white transition-colors; }
+}
 .drop {
-  display: block;
-  padding: 1.4rem;
-  text-align: center;
-  color: #6b5d61;
-  border: 1px dashed #4f7297;
-  background: #e9eff5;
-  cursor: pointer;
-  transition: border-color .2s, color .2s;
-  &:hover, &:focus-within { border-color: #5c1a22; color: #5c1a22; }
+  @apply aspect-[3/4] flex flex-col items-center justify-center gap-2 p-3 text-center text-sm text-soft
+         border border-dashed border-denim bg-denim-tint cursor-pointer transition-colors;
+  &.wide { @apply col-span-full aspect-auto py-10; }
+  &:hover, &:focus-within, &.over { @apply border-maroon text-maroon; }
+  &.over { @apply bg-maroon-tint; }
 }

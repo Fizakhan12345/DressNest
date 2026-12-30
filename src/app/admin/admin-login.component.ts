@@ -27,11 +27,11 @@ export class AdminLoginComponent {
       next: (res: any) => {
         this.isLoading = false;
         localStorage.setItem("adminToken", res.token);
-        this.router.navigate(['/admin/add-product']);
+        this.router.navigate(['/admin']);
       },
       error: (err) => {
         this.isLoading = false;
-        this.error = err.status === 0 ? 'Cannot reach the server. Check that the backend is running.' : 'Invalid credentials';
+        this.error = err.status === 0 ? 'Cannot reach the server. Check that the backend is running.' : err.error?.message || 'Invalid credentials';
       }
     });
   }

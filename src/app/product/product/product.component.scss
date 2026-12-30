@@ -134,6 +134,8 @@ $sale-red:    #c0392b;
     .add-to-cart-btn { background: $maroon; color: #fff; }
   }
 }
+@keyframes heart { 30% { transform: scale(.7); } 60% { transform: scale(1.3); } }
+@keyframes ring { from { opacity: .8; transform: scale(.7); } to { opacity: 0; transform: scale(1.7); } }
 @keyframes cardReveal {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -161,8 +163,20 @@ $sale-red:    #c0392b;
     fill: transparent; stroke: currentColor; stroke-width: 1.7;
     transition: fill 0.2s, transform 0.3s cubic-bezier(.3, 1.8, .5, 1);
   }
-  &.on svg { fill: currentColor; transform: scale(1.12); }
+  &.on svg { fill: currentColor; animation: heart .45s ease; }
+  // a ring spreads out from the heart
+  &::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid $maroon; opacity: 0; pointer-events: none;
+  }
+  &.on::after { animation: ring .55s ease-out; }
 }
+.card-image img.second {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s, transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.product-card:hover .second, .product-card:focus-within .second { opacity: 1; }
 .category-tag {
   @include uppercase-label(0.65rem);
   position: absolute;

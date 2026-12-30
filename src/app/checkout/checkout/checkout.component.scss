@@ -21,6 +21,8 @@
 }
 .choice.on { @apply border-maroon bg-maroon-tint; }
 
+.choice.off { @apply text-soft cursor-not-allowed hover:border-line; }
+
 /* Order placed: the tick draws itself once */
 .tick {
   @apply w-20 h-20 mx-auto mb-6;

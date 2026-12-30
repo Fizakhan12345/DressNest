@@ -3,15 +3,18 @@ import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiServiceService } from '../../authService/api-service.service';
-import { Product, ShopService } from '../../core/services/shop.service';
+import { Product, ShopService, Variant } from '../../core/services/shop.service';
+import { SizePickerComponent } from '../size-picker/size-picker.component';
+import { FlyToCartService } from '../../core/services/fly-to-cart.service';
 import { ToastService } from '../../core/services/toast.service';
 
 export type { Product } from '../../core/services/shop.service';
+import { MoneyPipe } from '../../shared/money.pipe';
 
 @Component({
   selector: 'app-product',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, MoneyPipe, FormsModule, RouterLink, SizePickerComponent],
   templateUrl: './product.component.html',
   styleUrl: './product.component.scss',
   host: { '(document:keydown.escape)': 'quickView = null' }
@@ -23,6 +26,7 @@ export class ProductComponent implements OnInit {
   private toast = inject(ToastService);
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   shop = inject(ShopService);
+  private flyer = inject(FlyToCartService);
 
   products: Product[] = [];
   loading: boolean = true;
@@ -30,6 +34,8 @@ export class ProductComponent implements OnInit {
   downloadingId: number | null = null;
 addingToCartId: number | null = null; 
   quickView: Product | null = null;
+  size: Variant | null = null;
+  sizeError = false;
 
   // Filters
   search = '';
@@ -119,18 +125,40 @@ getImageUrl(filename: string): string {
     }
   });
 }
+  openQuickView(product: Product): void {
+    const sizes = this.shop.inStock(product);
+    this.quickView = product;
+    this.size = sizes.length === 1 ? sizes[0] : null;
+    this.sizeError = false;
+  }
+
+  /** From a card: one size goes straight in, several open Quick View to choose */
+  quickAdd(product: Product): void {
+    this.openQuickView(product);
+    if (this.size && this.shop.user()) {
+      this.quickView = null;
+      this.addToCart(product);
+    }
+  }
+
  addToCart(product: Product): void {
     if (!this.shop.user()) {
       this.toast.error('Please login first', { label: 'Sign in', path: '/login' });
       return;
     }
 
+    if (!this.size) {
+      this.sizeError = true;
+      return;
+    }
+
     if (this.addingToCartId === product.product_id) return;
     this.addingToCartId = product.product_id;
 
-    this.shop.addToCart(product, 1).subscribe({
+    this.shop.addToCart(this.size.variant_id, 1).subscribe({
       next: () => {
         this.toast.show(`${product.name} added to cart`, 'ok', { label: 'View cart', path: '/cart' });
+        this.flyer.fly(this.getImageUrl(product.image));
         this.quickView = null;
         this.addingToCartId = null;
       },

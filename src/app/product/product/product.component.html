@@ -61,6 +61,8 @@
           loading="lazy"
           onerror="this.onerror=null;this.src='/assets/images/no-image.svg'"
         />
+        <!-- The second photo fades in on hover -->
+        <img *ngIf="p.images?.[1] as second" class="second" [src]="getImageUrl(second)" alt="" loading="lazy" onerror="this.remove()" />
       </a>
       <button type="button" class="wish-btn" [class.on]="shop.isWished(p.product_id)"
               [attr.aria-pressed]="shop.isWished(p.product_id)" [attr.aria-label]="'Save ' + p.name + ' to wishlist'"
@@ -73,7 +75,7 @@
 
       <!-- Hover Overlay -->
       <div class="card-overlay">
-        <button type="button" class="overlay-btn quick-view-btn" (click)="quickView = p">
+        <button type="button" class="overlay-btn quick-view-btn" (click)="openQuickView(p)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
             <circle cx="12" cy="12" r="3"/>
@@ -101,14 +103,16 @@
       <h3 class="product-name"><a [routerLink]="['/products', p.product_id]">{{ p.name }}</a></h3>
       <p class="product-desc" *ngIf="p.description">{{ p.description }}</p>
       <div class="price-row">
-        <span class="current-price">₹{{ p.price | number:'1.0-0' }}</span>
-        <span *ngIf="p.oldPrice" class="old-price">₹{{ p.oldPrice | number:'1.0-0' }}</span>
+        <span class="current-price">{{ p.price | money }}</span>
+        <span *ngIf="p.oldPrice" class="old-price">{{ p.oldPrice | money }}</span>
         <span *ngIf="p.oldPrice" class="discount-tag">
           {{ (((p.oldPrice - p.price) / p.oldPrice) * 100) | number:'1.0-0' }}% OFF
         </span>
       </div>
-      <button class="add-to-cart-btn"   (click)="addToCart(p)"
-  [disabled]="addingToCartId === p.product_id">{{ addingToCartId === p.product_id ? 'Adding…' : 'Add to Cart' }}</button>
+      <button type="button" class="add-to-cart-btn" (click)="quickAdd(p)"
+              [disabled]="addingToCartId === p.product_id || !shop.inStock(p).length">
+        {{ !shop.inStock(p).length ? 'Sold out' : addingToCartId === p.product_id ? 'Adding…' : 'Add to Cart' }}
+      </button>
     </div>
   </article>
 </section>
@@ -134,10 +138,13 @@
     <div class="qv-body">
       <button type="button" class="qv-close" aria-label="Close" (click)="quickView = null">✕</button>
       <h2 class="title-lg">{{ p.name }}</h2>
-      <p class="mt-2 text-lg">₹{{ p.price | number:'1.0-0' }}</p>
+      <p class="mt-2 text-lg">{{ p.price | money }}</p>
       <p class="mt-4 text-soft leading-relaxed" *ngIf="p.description">{{ p.description }}</p>
-      <button type="button" class="btn w-full mt-6" (click)="addToCart(p)" [disabled]="addingToCartId === p.product_id">
-        {{ addingToCartId === p.product_id ? 'Adding…' : 'Add to Cart' }}
+      <app-size-picker *ngIf="p.variants?.length" class="block mt-5" [variants]="p.variants!" [selected]="size?.variant_id ?? null"
+                       [error]="sizeError" (pick)="size = $event; sizeError = false" />
+      <button type="button" class="btn w-full mt-6" (click)="addToCart(p)"
+              [disabled]="addingToCartId === p.product_id || !shop.inStock(p).length">
+        {{ !shop.inStock(p).length ? 'Sold out' : addingToCartId === p.product_id ? 'Adding…' : 'Add to Cart' }}
       </button>
       <a [routerLink]="['/products', p.product_id]" class="link inline-block mt-4">View full details</a>
     </div>

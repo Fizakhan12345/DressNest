@@ -22,27 +22,26 @@
       </button>
     </form>
 
-    <p *ngIf="notFound" class="alert-error mt-6 animate-panel" role="alert">
-      No order matches these details. Check the order number and use the email or phone you gave at checkout, or
-      <a routerLink="/help/contact" class="underline">contact us</a>.
+    <p *ngIf="error" class="alert-error mt-6 animate-panel" role="alert">
+      {{ error }} Need help? <a routerLink="/help/contact" class="underline">Contact us</a>.
     </p>
 
     <!-- RESULT -->
     <div *ngIf="orderStatus as o" class="mt-8 animate-panel" role="status">
-      <p class="title-md">{{ o.status }}</p>
-      <p class="text-soft">Order {{ o.id }}, placed {{ o.placedAt | date:'d MMMM y' }}</p>
+      <p class="title-md">{{ statusText[o.status] }}</p>
+      <p class="text-soft">Order DN{{ o.order_id }}, placed {{ o.created_at | date:'d MMMM y' }}</p>
 
-      <ol class="track">
-        <li *ngFor="let s of stages; let i = index" [class.done]="i <= stageIndex">{{ s }}</li>
+      <ol class="track" *ngIf="o.status !== 'cancelled'">
+        <li *ngFor="let s of stages; let i = index" [class.done]="i <= stageIndex">{{ statusText[s] }}</li>
       </ol>
 
       <ul class="mt-6 border-t border-line text-sm">
         <li *ngFor="let i of o.items" class="flex justify-between gap-4 py-2 border-b border-line">
-          <span>{{ i.title }} × {{ i.qty }}</span>
-          <span>₹{{ (i.price * i.qty) | number:'1.0-2' }}</span>
+          <span>{{ i.name }}{{ i.size ? ' (' + i.size + ')' : '' }} × {{ i.quantity }}</span>
+          <span>{{ (i.price * i.quantity) | money }}</span>
         </li>
       </ul>
-      <p class="flex justify-between mt-3 font-medium"><span>Total</span><span>₹{{ o.total | number:'1.0-2' }}</span></p>
+      <p class="flex justify-between mt-3 font-medium"><span>Total</span><span>{{ o.total | money }}</span></p>
     </div>
   </div>
 </section>

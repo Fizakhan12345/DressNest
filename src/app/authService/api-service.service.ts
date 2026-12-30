@@ -54,6 +54,76 @@ addProduct(formData: FormData) {
     headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` }
   });
 }
+// ── Cart ──
+getCart(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/cart`);
+}
+updateCartItem(variantId: number, qty: number): Observable<any[]> {
+  return this.http.put<any[]>(`${this.API_URL}/cart/items/${variantId}`, { qty });
+}
+removeCartItem(variantId: number): Observable<any[]> {
+  return this.http.delete<any[]>(`${this.API_URL}/cart/items/${variantId}`);
+}
+
+// ── Orders ──
+placeOrder(data: any): Observable<any> {
+  return this.http.post(`${this.API_URL}/orders/place`, data);
+}
+getOrders(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/orders`);
+}
+trackOrder(order: string, contact: string): Observable<any> {
+  return this.http.post(`${this.API_URL}/orders/track`, { order, contact });
+}
+
+// ── Wishlist ──
+getWishlist(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/wishlist`);
+}
+addToWishlist(productId: number): Observable<any> {
+  return this.http.put(`${this.API_URL}/wishlist/${productId}`, {});
+}
+removeFromWishlist(productId: number): Observable<any> {
+  return this.http.delete(`${this.API_URL}/wishlist/${productId}`);
+}
+
+// ── Profile ──
+getProfile(): Observable<any> {
+  return this.http.get(`${this.BASE_URL}/profile`);
+}
+updateProfile(data: any): Observable<any> {
+  return this.http.put(`${this.BASE_URL}/profile`, data);
+}
+
+// ── Admin ──
+private adminHeaders() {
+  return { headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` } };
+}
+adminOrders(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/admin/orders`, this.adminHeaders());
+}
+adminSetStatus(orderId: number, status: string): Observable<any> {
+  return this.http.patch(`${this.API_URL}/admin/orders/${orderId}`, { status }, this.adminHeaders());
+}
+adminUpdateProduct(productId: number, formData: FormData): Observable<any> {
+  return this.http.put(`${this.API_URL}/admin/products/${productId}`, formData, this.adminHeaders());
+}
+adminSetStock(productId: number, sizes: { size: string | null; stock: number }[]): Observable<any> {
+  return this.http.put(`${this.API_URL}/admin/products/${productId}/stock`, { sizes }, this.adminHeaders());
+}
+getProduct(productId: number): Observable<any> {
+  return this.http.get(`${this.API_URL}/products/${productId}`);
+}
+adminDeleteProduct(productId: number): Observable<any> {
+  return this.http.delete(`${this.API_URL}/admin/products/${productId}`, this.adminHeaders());
+}
+adminMessages(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/contact`, this.adminHeaders());
+}
+
+getCategories(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.API_URL}/products/categories`);
+}
 getProducts(): Observable<any> {
   return this.http.get(`${this.API_URL}/products`);
 }

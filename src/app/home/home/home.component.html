@@ -1,20 +1,21 @@
-<!-- Hero: three wardrobe doors. Hover, focus or tap one to open it. -->
+<!-- Hero: the shop's own photo, full width -->
 <section class="hero">
-  <div class="hero-copy">
-    <h1 class="title-xl lg:text-6xl">Elevate every moment with fashion that speaks elegance.</h1>
-    <a routerLink="/products" class="btn relative overflow-hidden mt-8 px-10 py-4 text-lg">
-      <span class="relative z-10">Shop now</span>
-      <!-- Pulsing highlight (idles) -->
-      <span class="absolute inset-0 bg-white opacity-0 animate-shopPulse pointer-events-none"></span>
-    </a>
-  </div>
+  <div class="hero-photo" style="background-image:url('/assets/images/bg-image.jpg')"></div>
+  <div class="hero-shade"></div>
 
-  <div class="doors">
-    <a *ngFor="let door of doors; let i = index" class="door" [style.--i]="i"
-       routerLink="/products" [queryParams]="door.query" [attr.aria-label]="'Shop ' + door.title">
-      <img [src]="door.image" alt="" [style.object-position]="door.focus" />
-      <span class="door-name">{{ door.title }}</span>
-    </a>
+  <div class="hero-copy wrap">
+    <h1 class="font-display font-medium text-[2.6rem] sm:text-6xl lg:text-7xl leading-[1.02] text-balance max-w-3xl">
+      <!-- Each word rises into place, one after the other -->
+      <span *ngFor="let word of headline; let i = index"><span class="word"><span [style.animation-delay]="250 + i * 80 + 'ms'">{{ word }}</span></span>{{ ' ' }}</span>
+    </h1>
+    <div class="hero-links mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <a routerLink="/products" class="group relative overflow-hidden inline-flex items-center px-10 py-4 bg-white text-maroon text-lg font-medium hover:bg-maroon-tint transition-colors">
+        <span class="relative z-10">Shop now</span>
+        <!-- Pulsing highlight (idles) -->
+        <span class="absolute inset-0 bg-maroon opacity-0 animate-shopPulse pointer-events-none"></span>
+      </a>
+      <a routerLink="/collections" class="text-lg underline underline-offset-8 decoration-white/40 hover:decoration-white transition-colors">See the collections</a>
+    </div>
   </div>
 </section>
 
@@ -25,31 +26,48 @@
     <a routerLink="/products" class="link">See all products</a>
   </div>
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6">
-    <a *ngFor="let p of products" [routerLink]="['/products', p.product_id]" class="group block">
+    <a *ngFor="let p of products; let i = index" [appReveal]="i * 90" [routerLink]="['/products', p.product_id]" class="group block">
       <span class="block overflow-hidden bg-denim-tint aspect-[3/4]">
         <img [src]="api.imageUrl(p.image)" [alt]="p.name" loading="lazy"
              onerror="this.onerror=null;this.src='/assets/images/no-image.svg'"
              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
       </span>
       <span class="block mt-3 font-display font-semibold text-xl leading-tight">{{ p.name }}</span>
-      <span class="block mt-1">₹{{ p.price | number:'1.0-0' }}</span>
+      <span class="block mt-1">{{ p.price | money }}</span>
     </a>
   </div>
 </section>
 
-<!-- Collections -->
-<section class="bg-denim-tint py-16 lg:py-24">
-  <div class="wrap grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 items-center">
-    <img src="/assets/images/classy-chic-outfits.webp" alt="Woman in a black knit and wide camel trousers"
-         loading="lazy" class="w-full aspect-square object-cover" />
-    <div>
-      <h2 class="title-lg">Discover our collections</h2>
-      <p class="mt-3 text-lg text-soft">Where tradition flirts with trend.</p>
-      <blockquote class="my-8 pl-5 border-l-2 border-gold font-display text-2xl leading-snug">
-        “Style is a way to say who you are without having to speak.”
-      </blockquote>
-      <a routerLink="/collections" class="btn-line">Browse collections</a>
-    </div>
+<!-- Moving band of categories. It stops while someone points at it or tabs into it. -->
+<nav class="band" aria-label="Categories">
+  <div class="band-track">
+    <ul *ngFor="let copy of [0, 1]" [attr.aria-hidden]="copy === 1 || null">
+      <li *ngFor="let c of band">
+        <a routerLink="/products" [queryParams]="{ category: c.category }" [attr.tabindex]="copy === 1 ? -1 : null">{{ c.title }}</a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Three wardrobe doors. Hover, focus or tap one to open it. -->
+<section class="doors" aria-label="Shop by style">
+  <a *ngFor="let door of doors; let i = index" class="door" [appReveal]="i * 120"
+     routerLink="/products" [queryParams]="door.query" [attr.aria-label]="'Shop ' + door.title">
+    <img [src]="door.image" alt="" loading="lazy" [style.object-position]="door.focus" />
+    <span class="door-name">{{ door.title }}</span>
+  </a>
+</section>
+
+<!-- Quote on the second background photo -->
+<section class="relative bg-cover bg-center min-h-[70vh] flex items-center justify-center px-5 py-20"
+         style="background-image: url('/assets/images/classy-chic-outfits.webp')">
+  <span class="absolute inset-0 bg-maroon-dark/30"></span>
+  <div appReveal class="relative bg-white px-7 py-10 sm:px-12 sm:py-14 text-center max-w-xl">
+    <blockquote class="font-display text-3xl sm:text-4xl leading-tight text-balance">
+      “Style is a way to say who you are without having to speak.”
+    </blockquote>
+    <p class="mt-4 text-soft">TrendyOutfits Dress Nest</p>
+    <a routerLink="/collections" class="btn-line mt-8">Browse collections</a>
   </div>
 </section>
 
@@ -57,21 +75,21 @@
 <section class="wrap py-16 lg:py-24">
   <h2 class="title-lg mb-10">Why shop with us</h2>
   <div class="grid gap-10 md:grid-cols-3">
-    <div class="flex gap-5">
+    <div class="flex gap-5" [appReveal]="0">
       <img src="/assets/images/trust.avif" alt="" class="w-10 h-10 shrink-0" />
       <div>
         <h3 class="text-lg font-medium">Known and trusted</h3>
         <p class="mt-1 text-soft">TrendyOutfits has been known and trusted by over 30,000+ satisfied customers worldwide.</p>
       </div>
     </div>
-    <div class="flex gap-5">
+    <div class="flex gap-5" [appReveal]="110">
       <img src="/assets/images/heart.avif" alt="" class="w-10 h-10 shrink-0" />
       <div>
         <h3 class="text-lg font-medium">2 year warranty</h3>
         <p class="mt-1 text-soft">If anything happens to your outfit, we will send you a new one. Simple and stress-free.</p>
       </div>
     </div>
-    <div class="flex gap-5">
+    <div class="flex gap-5" [appReveal]="220">
       <img src="/assets/images/taxy.webp" alt="" class="w-10 h-10 shrink-0" />
       <div>
         <h3 class="text-lg font-medium">Fast free shipping</h3>
@@ -86,7 +104,7 @@
          style="background-image: url('/assets/images/newsletter.jpg')">
   <div class="absolute inset-0 bg-gradient-to-r from-maroon-dark/90 via-maroon-dark/70 to-maroon-dark/20"></div>
   <div class="wrap relative py-20 lg:py-28">
-    <div class="max-w-lg">
+    <div class="max-w-lg" appReveal>
       <h2 class="title-lg">Join our fashion circle</h2>
       <p class="mt-3 mb-8 text-white/85">
         Get the latest on elegant trends, exclusive drops and secret offers, right in your inbox.
@@ -104,19 +122,19 @@
 </section>
 
 <section class="py-16 lg:py-24">
-  <div class="wrap grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+  <div class="wrap grid grid-cols-1 md:grid-cols-[minmax(0,340px)_1fr] gap-8 md:gap-14 items-center">
 
     <!-- Image Section -->
-    <div>
+    <div appReveal>
       <img 
         src="/assets/images/Logo.png" loading="lazy"
         alt="About Dress Nest Trendy Outfits"
-        class="w-full"
+        class="w-full max-w-[220px] md:max-w-none"
       />
     </div>
 
     <!-- Text Content -->
-    <div>
+    <div appReveal="120">
       <h2 class="title-lg mb-6">About Trendy Outfits Dress Nest</h2>
 
       <p class="text-lg mb-6 leading-relaxed">

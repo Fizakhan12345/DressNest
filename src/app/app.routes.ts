@@ -16,6 +16,7 @@ import { NotFoundComponent } from './not-page-found/not-found.component';
 import { AdminLoginComponent } from './admin/admin-login.component';
 import { AddProductComponent } from './admin/product-components/add-product.component';
 import { ProductDetailComponent } from './product/product-detail/product-detail.component';
+import { AdminDashboardComponent } from './admin/dashboard/admin-dashboard.component';
 import { PolicyComponent } from './policy/policy.component';
 import { adminGuard, authGuard } from './core/guards/auth.guard';
 
@@ -52,7 +53,7 @@ export const routes: Routes = [
     path:'help/faq',component:FaqComponent
   },
   {
-    path:'check-out',component:CheckoutComponent
+    path:'check-out',component:CheckoutComponent, canActivate: [authGuard]
   },
     {
     path:'profile',component:ProfileComponent, canActivate: [authGuard]
@@ -64,8 +65,14 @@ export const routes: Routes = [
     path:'help/track-order',component:TrackOrderComponent
   },
   {
+  path: "admin", pathMatch: "full", component: AdminDashboardComponent, canActivate: [adminGuard]
+},
+{
   path: "admin/login",
  component:AdminLoginComponent
+},
+{
+  path: "admin/products/:id", component: AddProductComponent, canActivate: [adminGuard]
 },
 {
   path: "admin/add-product",

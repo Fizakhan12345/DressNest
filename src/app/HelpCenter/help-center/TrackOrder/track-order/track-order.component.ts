@@ -2,40 +2,50 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Order, ShopService } from '../../../../core/services/shop.service';
+import { ApiServiceService } from '../../../../authService/api-service.service';
+import { Order, STATUS_TEXT } from '../../../../core/services/shop.service';
+import { MoneyPipe } from '../../../../shared/money.pipe';
 
 @Component({
   selector: 'app-track-order',
   standalone: true,
-  imports: [CommonModule,FormsModule,RouterLink],
+  imports: [CommonModule, MoneyPipe,FormsModule,RouterLink],
   templateUrl: './track-order.component.html',
   styleUrl: './track-order.component.scss'
 })
 export class TrackOrderComponent {
-  private shop = inject(ShopService);
+  private api = inject(ApiServiceService);
+  statusText = STATUS_TEXT;
   isLoading = false;
   orderStatus: Order | null = null;
-  notFound = false;
+  error = '';
   orderNumber = inject(ActivatedRoute).snapshot.queryParamMap.get('order') ?? '';
 
-  stages = ['Placed', 'Packed', 'Shipped', 'Delivered'];
+  stages: Order['status'][] = ['pending', 'shipped', 'delivered'];
 
   get stageIndex() {
-    return this.stages.indexOf(this.orderStatus?.status ?? '');
+    const status = this.orderStatus?.status;
+    return status === 'paid' ? 0 : this.stages.indexOf(status!);
   }
 
-  // TODO: ask the backend for the live status here once an orders endpoint exists.
   onTrackOrder(form: any) {
     if (form.invalid) return;
 
     this.isLoading = true;
     this.orderStatus = null;
-    this.notFound = false;
+    this.error = '';
 
-    setTimeout(() => {
-      this.isLoading = false;
-      this.orderStatus = this.shop.findOrder(form.value.orderNumber, form.value.emailOrPhone) ?? null;
-      this.notFound = !this.orderStatus;
-    }, 600);
+    this.api.trackOrder(form.value.orderNumber, form.value.emailOrPhone).subscribe({
+      next: (order) => {
+        this.isLoading = false;
+        this.orderStatus = order;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.error = err.status === 404
+          ? 'No order matches these details. Check the order number, and use the email or phone you gave at checkout.'
+          : err.error?.message || 'Could not check your order. Please try again.';
+      }
+    });
   }
 }

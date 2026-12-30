@@ -1,0 +1,9 @@
+.tab {
+  @apply relative pb-3 text-soft whitespace-nowrap transition-colors hover:text-ink;
+  &::after {
+    content: ""; @apply absolute inset-x-0 -bottom-px h-0.5 bg-maroon;
+    transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+  }
+  &.on { @apply text-ink font-medium; }
+  &.on::after { transform: none; }
+}
